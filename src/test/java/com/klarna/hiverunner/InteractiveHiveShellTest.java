@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,10 +18,11 @@ package com.klarna.hiverunner;
 
 import com.google.common.io.Files;
 import com.klarna.hiverunner.annotations.HiveSQL;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.runner.RunWith;
 
 import java.io.File;
@@ -47,7 +48,7 @@ public class InteractiveHiveShellTest {
         shell.start();
         List<String> actual = shell.executeQuery("show databases");
         List<String> expected = Arrays.asList("default", "foo");
-        Assert.assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        Assertions.assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
     @Test
@@ -59,11 +60,11 @@ public class InteractiveHiveShellTest {
 
         List<String> actual = shell.executeQuery("show databases");
         List<String> expected = Arrays.asList("default", "foo");
-        Assert.assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        Assertions.assertEquals(new HashSet<>(expected), new HashSet<>(actual));
 
         List<String> actualTable = shell.executeQuery("show tables in foo");
         List<String> expectedTable = Arrays.asList("bar");
-        Assert.assertEquals(new HashSet<>(expectedTable), new HashSet<>(actualTable));
+        Assertions.assertEquals(new HashSet<>(expectedTable), new HashSet<>(actualTable));
     }
 
     @Test
@@ -75,7 +76,7 @@ public class InteractiveHiveShellTest {
 
         List<String> actualTable = shell.executeQuery("show tables in foo");
         List<String> expectedTable = Arrays.asList("bar");
-        Assert.assertEquals(new HashSet<>(expectedTable), new HashSet<>(actualTable));
+        Assertions.assertEquals(new HashSet<>(expectedTable), new HashSet<>(actualTable));
     }
 
     private File createFileBasedScript(String script) throws IOException {

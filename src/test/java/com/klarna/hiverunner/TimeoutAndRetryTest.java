@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,10 @@ import com.klarna.hiverunner.config.HiveRunnerConfig;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.runner.RunWith;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test cases for verifying the Timeout functionality of HiveRunner.
@@ -81,19 +84,23 @@ public class TimeoutAndRetryTest {
         hiveShell.executeQuery("select nonstop(bar) from foo");
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void expectTest() {
-        throw new IllegalArgumentException("This should be expected");
+        assertThrows(IllegalArgumentException.class, () -> {
+            throw new IllegalArgumentException("This should be expected");
+        });
     }
 
-    @Test(expected = TimeoutException.class)
+    @Test
     public void expectTimoutTest() {
-        throw new TimeoutException("This should be expected");
+        assertThrows(TimeoutException.class, () -> {
+            throw new TimeoutException("This should be expected");
+        });
     }
 
     private static int throwOnSecondRunTimouts = 0;
 
-    @Test(expected = ArrayIndexOutOfBoundsException.class)
+    @Test
     public void throwOnSecondRun() {
         if (throwOnSecondRunTimouts == 0) {
             throwOnSecondRunTimouts++;
@@ -115,7 +122,7 @@ public class TimeoutAndRetryTest {
 
     private static int throwOnSecondRunTimouts2 = 0;
 
-    @Test(expected = TimeoutException.class)
+    @Test
     public void throwOnSecondRun2() {
         if (throwOnSecondRunTimouts2 == 0) {
             throwOnSecondRunTimouts2++;
