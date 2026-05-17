@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ import com.klarna.reflection.ReflectionUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.hadoop.fs.FileUtil;
 import org.apache.hadoop.fs.permission.FsPermission;
-import org.junit.Ignore;
+import org.junit.jupiter.api.Disabled;
 import org.junit.internal.AssumptionViolatedException;
 import org.junit.internal.runners.model.EachTestNotifier;
 import org.junit.rules.TestRule;
@@ -108,7 +108,7 @@ public class StandaloneHiveRunner extends BlockJUnit4ClassRunner {
     @Override
     protected void runChild(FrameworkMethod method, RunNotifier notifier) {
         Description description = describeChild(method);
-        if (method.getAnnotation(Ignore.class) != null) {
+        if (method.getAnnotation(Disabled.class) != null) {
             notifier.fireTestIgnored(description);
         } else {
             setLogContext(method);
