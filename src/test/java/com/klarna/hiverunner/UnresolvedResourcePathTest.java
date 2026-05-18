@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,23 +32,17 @@ public class UnresolvedResourcePathTest {
 
 
     @Test
-    public void resourceFileShouldNotBeCreatedIfReferencesAreUnresolved() {
-        shell.addResource("${hiveconf:foo}/bar/baz.csv", "A,B,C");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> shell.start());
-    }
+    void resourceFileShouldNotBeCreatedIfReferencesAreUnresolved() {shell.addResource("${hiveconf:foo}/bar/baz.csv", "A,B,C");
+    Assertions.assertThrows(IllegalArgumentException.class, () -> shell.start());}
 
     @Test
-    public void resourceFileShouldBeCreatedInsideTempDir() {
-        shell.addResource("${hiveconf:hadoop.tmp.dir}/bar/baz.csv", "A,B,C");
-        shell.start();
-        Assertions.assertTrue(new File(shell.getHiveConf().get("hadoop.tmp.dir"), "bar/baz.csv").exists());
-    }
+    void resourceFileShouldBeCreatedInsideTempDir() {shell.addResource("${hiveconf:hadoop.tmp.dir}/bar/baz.csv", "A,B,C");
+    shell.start();
+    Assertions.assertTrue(new File(shell.getHiveConf().get("hadoop.tmp.dir"), "bar/baz.csv").exists());}
 
     @Test
-    public void resourceFilePathShouldAlwaysBeInsideTempDir() {
-        shell.addResource("/bar/baz.csv", "A,B,C");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> shell.start());
-    }
+    void resourceFilePathShouldAlwaysBeInsideTempDir() {shell.addResource("/bar/baz.csv", "A,B,C");
+    Assertions.assertThrows(IllegalArgumentException.class, () -> shell.start());}
 
 
 }

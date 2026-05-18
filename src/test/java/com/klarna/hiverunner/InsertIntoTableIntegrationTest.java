@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,19 +42,13 @@ public class InsertIntoTableIntegrationTest {
     }
 
     @Test
-    public void insertDataIntoOrcPartitionedTable() {
-        testInsertDataIntoPartitionedTable("orc");
-    }
+    void insertDataIntoOrcPartitionedTable() {testInsertDataIntoPartitionedTable("orc");}
 
     @Test
-    public void insertDataIntoTextPartitionedTable() {
-        testInsertDataIntoPartitionedTable("textfile");
-    }
+    void insertDataIntoTextPartitionedTable() {testInsertDataIntoPartitionedTable("textfile");}
 
     @Test
-    public void insertDataIntoSequenceFilePartitionedTable() {
-        testInsertDataIntoPartitionedTable("sequencefile");
-    }
+    void insertDataIntoSequenceFilePartitionedTable() {testInsertDataIntoPartitionedTable("sequencefile");}
 
     private void testInsertDataIntoPartitionedTable(String storedAs) {
         hiveShell
@@ -85,134 +79,125 @@ public class InsertIntoTableIntegrationTest {
     }
 
     @Test
-    public void insertDataIntoTablePrimitiveParsedStrings() {
-        hiveShell
-                .execute(new StringBuilder()
-                        .append("create table test_db.test_table (")
-                        .append("c0 string,")
-                        .append("c1 boolean,")
-                        .append("c2 tinyint,")
-                        .append("c3 smallint,")
-                        .append("c4 int,")
-                        .append("c5 bigint,")
-                        .append("c6 float,")
-                        .append("c7 double,")
-                        .append("c8 date,")
-                        .append("c9 timestamp,")
-                        .append("c10 binary,")
-                        .append("c11 decimal(3,2),")
-                        .append("c12 varchar(1),")
-                        .append("c13 char(1)")
-                        .append(")")
-                        .append("stored as orc")
-                        .toString());
-
-        hiveShell
-                .insertInto("test_db", "test_table")
-                .newRow()
-                .set("c0", "foo")
-                .set("c1", "true")
-                .set("c2", "0")
-                .set("c3", "1")
-                .set("c4", "2")
-                .set("c5", "3")
-                .set("c6", "1.1")
-                .set("c7", "2.2")
-                .set("c8", "2015-10-15")
-                .set("c9", "2015-10-15 23:59:59.999")
-                .set("c10", "0,1,2")
-                .set("c11", "1.234")
-                .set("c12", "ab")
-                .set("c13", "cd")
-                .commit();
-
-        List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
-
-        assertEquals(1, result.size());
-
-        Object[] row = result.get(0);
-        assertEquals("foo", row[0]);
-        assertEquals(true, row[1]);
-        assertEquals((byte) 0, row[2]);
-        assertEquals((short) 1, row[3]);
-        assertEquals(2, row[4]);
-        assertEquals(3L, row[5]);
-        assertEquals(1.1D, (double) row[6], 0.0001D);
-        assertEquals(2.2D, (double) row[7], 0.0001D);
-        assertEquals("2015-10-15", row[8]);
-        assertEquals("2015-10-15 23:59:59.999", row[9]);
-        assertArrayEquals(new byte[]{0, 1, 2}, (byte[]) row[10]);
-        assertEquals("1.23", row[11]);
-        assertEquals("a", row[12]);
-        assertEquals("c", row[13]);
-    }
+    void insertDataIntoTablePrimitiveParsedStrings() {hiveShell
+            .execute(new StringBuilder()
+                    .append("create table test_db.test_table (")
+                    .append("c0 string,")
+                    .append("c1 boolean,")
+                    .append("c2 tinyint,")
+                    .append("c3 smallint,")
+                    .append("c4 int,")
+                    .append("c5 bigint,")
+                    .append("c6 float,")
+                    .append("c7 double,")
+                    .append("c8 date,")
+                    .append("c9 timestamp,")
+                    .append("c10 binary,")
+                    .append("c11 decimal(3,2),")
+                    .append("c12 varchar(1),")
+                    .append("c13 char(1)")
+                    .append(")")
+                    .append("stored as orc")
+                    .toString());
+    
+    hiveShell
+            .insertInto("test_db", "test_table")
+            .newRow()
+            .set("c0", "foo")
+            .set("c1", "true")
+            .set("c2", "0")
+            .set("c3", "1")
+            .set("c4", "2")
+            .set("c5", "3")
+            .set("c6", "1.1")
+            .set("c7", "2.2")
+            .set("c8", "2015-10-15")
+            .set("c9", "2015-10-15 23:59:59.999")
+            .set("c10", "0,1,2")
+            .set("c11", "1.234")
+            .set("c12", "ab")
+            .set("c13", "cd")
+            .commit();
+    
+    List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
+    
+    assertEquals(1, result.size());
+    
+    Object[] row = result.get(0);
+    assertEquals("foo", row[0]);
+    assertEquals(true, row[1]);
+    assertEquals((byte) 0, row[2]);
+    assertEquals((short) 1, row[3]);
+    assertEquals(2, row[4]);
+    assertEquals(3L, row[5]);
+    assertEquals(1.1D, (double) row[6], 0.0001D);
+    assertEquals(2.2D, (double) row[7], 0.0001D);
+    assertEquals("2015-10-15", row[8]);
+    assertEquals("2015-10-15 23:59:59.999", row[9]);
+    assertArrayEquals(new byte[]{0, 1, 2}, (byte[]) row[10]);
+    assertEquals("1.23", row[11]);
+    assertEquals("a", row[12]);
+    assertEquals("c", row[13]);}
 
     @Test
-    public void insertsDataFromTsvFileIntoOrcTable() throws IOException {
-        File dataFile = new File("src/test/resources/InsertIntoTableIntegrationTest/data.tsv");
-        hiveShell
-                .execute(new StringBuilder()
-                        .append("create table test_db.test_table (")
-                        .append("a string,")
-                        .append("b string,")
-                        .append("c string,")
-                        .append("d string,")
-                        .append("e string")
-                        .append(")")
-                        .append("stored as orc")
-                        .toString());
-        hiveShell.insertInto("test_db", "test_table").withAllColumns().addRowsFromTsv(dataFile).commit();
-        List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
-        assertEquals(2, result.size());
-        assertArrayEquals(new String[]{"a1", "b1", "c1", "d1", "e1"}, result.get(0));
-        assertArrayEquals(new String[]{"a2", "b2", "c2", "d2", "e2"}, result.get(1));
-
-    }
+    void insertsDataFromTsvFileIntoOrcTable() throws IOException { File dataFile = new File("src/test/resources/InsertIntoTableIntegrationTest/data.tsv");
+    hiveShell
+            .execute(new StringBuilder()
+                    .append("create table test_db.test_table (")
+                    .append("a string,")
+                    .append("b string,")
+                    .append("c string,")
+                    .append("d string,")
+                    .append("e string")
+                    .append(")")
+                    .append("stored as orc")
+                    .toString());
+    hiveShell.insertInto("test_db", "test_table").withAllColumns().addRowsFromTsv(dataFile).commit();
+    List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
+    assertEquals(2, result.size());
+    assertArrayEquals(new String[]{"a1", "b1", "c1", "d1", "e1"}, result.get(0));
+    assertArrayEquals(new String[]{"a2", "b2", "c2", "d2", "e2"}, result.get(1)); }
 
     @Test
-    public void insertsDataFromTsvFileWithCustomDelimiterAndNullValue() throws IOException {
-        File dataFile = new File("src/test/resources/InsertIntoTableIntegrationTest/dataWithCustomNullValue.csv");
-        hiveShell
-                .execute(new StringBuilder()
-                        .append("create table test_db.test_table (")
-                        .append("a string,")
-                        .append("b string,")
-                        .append("c string,")
-                        .append("d string,")
-                        .append("e string")
-                        .append(")")
-                        .append("stored as orc")
-                        .toString());
-        hiveShell.insertInto("test_db", "test_table").withAllColumns().addRowsFromDelimited(dataFile, ",", "NULL").commit();
-        List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
-        assertEquals(2, result.size());
-        assertArrayEquals(new String[]{"a1", "b1", "c1", "d1", null}, result.get(0));
-        assertArrayEquals(new String[]{"a2", "b2", null, "d2", "e2"}, result.get(1));
-    }
+    void insertsDataFromTsvFileWithCustomDelimiterAndNullValue() throws IOException { File dataFile = new File("src/test/resources/InsertIntoTableIntegrationTest/dataWithCustomNullValue.csv");
+    hiveShell
+            .execute(new StringBuilder()
+                    .append("create table test_db.test_table (")
+                    .append("a string,")
+                    .append("b string,")
+                    .append("c string,")
+                    .append("d string,")
+                    .append("e string")
+                    .append(")")
+                    .append("stored as orc")
+                    .toString());
+    hiveShell.insertInto("test_db", "test_table").withAllColumns().addRowsFromDelimited(dataFile, ",", "NULL").commit();
+    List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
+    assertEquals(2, result.size());
+    assertArrayEquals(new String[]{"a1", "b1", "c1", "d1", null}, result.get(0));
+    assertArrayEquals(new String[]{"a2", "b2", null, "d2", "e2"}, result.get(1)); }
 
     @Test
-    public void insertsDataFromFileWithCustomStrategy() throws IOException {
-        File dataFile = new File("src/test/resources/InsertIntoTableIntegrationTest/dataWithCustomNullValue.csv");
-        hiveShell
-                .execute(new StringBuilder()
-                        .append("create table test_db.test_table (")
-                        .append("a string,")
-                        .append("b string,")
-                        .append("c string,")
-                        .append("d string,")
-                        .append("e string")
-                        .append(")")
-                        .append("stored as orc")
-                        .toString());
-        hiveShell
-                .insertInto("test_db", "test_table")
-                .withAllColumns()
-                .addRowsFrom(dataFile, new TsvFileParser().withDelimiter(",").withNullValue("NULL"))
-                .commit();
-        List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
-        assertEquals(2, result.size());
-        assertArrayEquals(new String[]{"a1", "b1", "c1", "d1", null}, result.get(0));
-        assertArrayEquals(new String[]{"a2", "b2", null, "d2", "e2"}, result.get(1));
-    }
+    void insertsDataFromFileWithCustomStrategy() throws IOException { File dataFile = new File("src/test/resources/InsertIntoTableIntegrationTest/dataWithCustomNullValue.csv");
+    hiveShell
+            .execute(new StringBuilder()
+                    .append("create table test_db.test_table (")
+                    .append("a string,")
+                    .append("b string,")
+                    .append("c string,")
+                    .append("d string,")
+                    .append("e string")
+                    .append(")")
+                    .append("stored as orc")
+                    .toString());
+    hiveShell
+            .insertInto("test_db", "test_table")
+            .withAllColumns()
+            .addRowsFrom(dataFile, new TsvFileParser().withDelimiter(",").withNullValue("NULL"))
+            .commit();
+    List<Object[]> result = hiveShell.executeStatement("select * from test_db.test_table");
+    assertEquals(2, result.size());
+    assertArrayEquals(new String[]{"a1", "b1", "c1", "d1", null}, result.get(0));
+    assertArrayEquals(new String[]{"a2", "b2", null, "d2", "e2"}, result.get(1)); }
 
 }

@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,9 +36,7 @@ public class SetHiveExecutionEngineTest {
     public HiveShell hiveShell;
 
     @Test
-    public void test() {
-        hiveShell.start();
-        Assertions.assertEquals("tez", hiveShell.getHiveConf().getVar(HiveConf.ConfVars.HIVE_EXECUTION_ENGINE));
-    }
+    void test() {hiveShell.start();
+    Assertions.assertEquals("tez", hiveShell.getHiveConf().getVar(HiveConf.ConfVars.HIVE_EXECUTION_ENGINE));}
 
 }

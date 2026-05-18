@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 package com.klarna.hiverunner;
 
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.util.Arrays;
 import java.util.List;
@@ -34,11 +34,9 @@ public class HiveRunnerExtensionTest {
     private HiveShell shell;
 
     @Test
-    public void shellFindFiles() {
-        shell.insertInto("testdb", "test_table").addRow("v1", "v2").commit();
-        List<String> actual = shell.executeQuery("select * from testdb.test_table");
-        List<String> expected = Arrays.asList("v1\tv2");
-        assertThat(actual, is(expected));
-    }
+    void shellFindFiles() {shell.insertInto("testdb", "test_table").addRow("v1", "v2").commit();
+    List<String> actual = shell.executeQuery("select * from testdb.test_table");
+    List<String> expected = Arrays.asList("v1\tv2");
+    assertThat(actual, is(expected));}
 
 }

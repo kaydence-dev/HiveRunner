@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,57 +37,47 @@ public class ResourceOutputStreamTest {
     private HiveShell shell;
 
     @Test
-    public void writeShouldOnlyBeAllowedBeforeStartHasBeenCalled() throws IOException {
-
-        OutputStream resourceOutputStream =
-                shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/baz/foo.bar");
-
-        shell.start();
-
-        Assertions.assertThrows(IllegalStateException.class, () -> resourceOutputStream.write("Foo\nBar\nBaz".getBytes()));
-
-    }
+    void writeShouldOnlyBeAllowedBeforeStartHasBeenCalled() throws IOException { OutputStream resourceOutputStream =
+            shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/baz/foo.bar");
+    
+    shell.start();
+    
+    Assertions.assertThrows(IllegalStateException.class, () -> resourceOutputStream.write("Foo\nBar\nBaz".getBytes())); }
 
     @Test
-    public void itShouldBePossibleToAddAResourceByOutputStream() throws IOException {
-
-        OutputStream resourceOutputStream =
-                shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/baz/foo.bar");
-
-        resourceOutputStream.write("Foo\nBar\nBaz".getBytes());
-
-        shell.addSetupScript("" +
-                "create table foobar(str string) " +
-                "location '${hiveconf:hadoop.tmp.dir}/baz'");
-
-        shell.start();
-
-        Assertions.assertEquals(Arrays.asList("Foo", "Bar", "Baz"), shell.executeQuery("select * from foobar"));
-    }
+    void itShouldBePossibleToAddAResourceByOutputStream() throws IOException { OutputStream resourceOutputStream =
+            shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/baz/foo.bar");
+    
+    resourceOutputStream.write("Foo\nBar\nBaz".getBytes());
+    
+    shell.addSetupScript("" +
+            "create table foobar(str string) " +
+            "location '${hiveconf:hadoop.tmp.dir}/baz'");
+    
+    shell.start();
+    
+    Assertions.assertEquals(Arrays.asList("Foo", "Bar", "Baz"), shell.executeQuery("select * from foobar")); }
 
     @Test
-    public void sequenceFile() throws IOException {
-
-        OutputStream resourceOutputStream =
-                shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/baz/foo.bar");
-
-        SequenceFile.Writer sequenceFileWriter = createSequenceFileWriter(resourceOutputStream);
-
-        sequenceFileWriter.append(NullWritable.get(), new Text("Foo"));
-        sequenceFileWriter.append(NullWritable.get(), new Text("Bar"));
-        sequenceFileWriter.append(NullWritable.get(), new Text("\\N"));
-        sequenceFileWriter.append(NullWritable.get(), new Text("Baz"));
-
-        shell.addSetupScript("" +
-                "create table foobar(str string) " +
-                "STORED AS SEQUENCEFILE " +
-                "location '${hiveconf:hadoop.tmp.dir}/baz'");
-
-        shell.start();
-
-        Assertions.assertEquals(Arrays.asList("Foo", "Bar", "_NULL_", "Baz"),
-                shell.executeQuery("select * from foobar", "\t", "_NULL_"));
-    }
+    void sequenceFile() throws IOException { OutputStream resourceOutputStream =
+            shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/baz/foo.bar");
+    
+    SequenceFile.Writer sequenceFileWriter = createSequenceFileWriter(resourceOutputStream);
+    
+    sequenceFileWriter.append(NullWritable.get(), new Text("Foo"));
+    sequenceFileWriter.append(NullWritable.get(), new Text("Bar"));
+    sequenceFileWriter.append(NullWritable.get(), new Text("\\N"));
+    sequenceFileWriter.append(NullWritable.get(), new Text("Baz"));
+    
+    shell.addSetupScript("" +
+            "create table foobar(str string) " +
+            "STORED AS SEQUENCEFILE " +
+            "location '${hiveconf:hadoop.tmp.dir}/baz'");
+    
+    shell.start();
+    
+    Assertions.assertEquals(Arrays.asList("Foo", "Bar", "_NULL_", "Baz"),
+            shell.executeQuery("select * from foobar", "\t", "_NULL_")); }
 
 
     private SequenceFile.Writer createSequenceFileWriter(OutputStream resourceOutputStream) throws IOException {

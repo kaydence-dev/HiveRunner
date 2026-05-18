@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,9 +32,7 @@ public class DefaultTokenRuleTest {
     private Context context;
 
     @Test
-    public void handle() {
-        rule.handle("x", context);
-        verify(context).append("x");
-    }
+    void handle() {rule.handle("x", context);
+    verify(context).append("x");}
 
 }

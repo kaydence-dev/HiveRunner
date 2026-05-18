@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,72 +23,52 @@ import java.util.StringTokenizer;
 
 import org.junit.jupiter.api.Test;
 
-public class PreserveQuotesRuleTest {
+class PreserveQuotesRuleTest { private static TokenRule rule = PreserveQuotesRule.INSTANCE;
 
-    private static TokenRule rule = PreserveQuotesRule.INSTANCE;
+@Test
+void singleQuotes() {StringTokenizer tokenizer = new StringTokenizer("'b c' d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context); // "'"
+assertThat(context.statement(), is("'b c'"));}
 
-    @Test
-    public void singleQuotes() {
-        StringTokenizer tokenizer = new StringTokenizer("'b c' d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context); // "'"
-        assertThat(context.statement(), is("'b c'"));
-    }
+@Test
+void singleQuotesCrossLine() {StringTokenizer tokenizer = new StringTokenizer("'b \n c' d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context); // "'"
+assertThat(context.statement(), is("'b \n c'"));}
 
-    @Test
-    public void singleQuotesCrossLine() {
-        StringTokenizer tokenizer = new StringTokenizer("'b \n c' d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context); // "'"
-        assertThat(context.statement(), is("'b \n c'"));
-    }
+@Test
+void singleEscapedQuotes() {StringTokenizer tokenizer = new StringTokenizer("'b \\' c' d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context); // "'"
+assertThat(context.statement(), is("'b \\' c'"));}
 
-    @Test
-    public void singleEscapedQuotes() {
-        StringTokenizer tokenizer = new StringTokenizer("'b \\' c' d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context); // "'"
-        assertThat(context.statement(), is("'b \\' c'"));
-    }
+@Test
+void doubleQuotes() {StringTokenizer tokenizer = new StringTokenizer("\"b c\" d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context);
+assertThat(context.statement(), is("\"b c\""));}
 
-    @Test
-    public void doubleQuotes() {
-        StringTokenizer tokenizer = new StringTokenizer("\"b c\" d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context);
-        assertThat(context.statement(), is("\"b c\""));
-    }
+@Test
+void doubleQuotesCrossLine() {StringTokenizer tokenizer = new StringTokenizer("\"b \n c\" d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context);
+assertThat(context.statement(), is("\"b \n c\""));}
 
-    @Test
-    public void doubleQuotesCrossLine() {
-        StringTokenizer tokenizer = new StringTokenizer("\"b \n c\" d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context);
-        assertThat(context.statement(), is("\"b \n c\""));
-    }
+@Test
+void doubleEscapedQuotes() {StringTokenizer tokenizer = new StringTokenizer("\"b \\\" c\" d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context);
+assertThat(context.statement(), is("\"b \\\" c\""));}
 
-    @Test
-    public void doubleEscapedQuotes() {
-        StringTokenizer tokenizer = new StringTokenizer("\"b \\\" c\" d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context);
-        assertThat(context.statement(), is("\"b \\\" c\""));
-    }
+@Test
+void doubleSingleQuotes() {StringTokenizer tokenizer = new StringTokenizer("\"b ' c\" d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context);
+assertThat(context.statement(), is("\"b ' c\""));}
 
-    @Test
-    public void doubleSingleQuotes() {
-        StringTokenizer tokenizer = new StringTokenizer("\"b ' c\" d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context);
-        assertThat(context.statement(), is("\"b ' c\""));
-    }
-
-    @Test
-    public void singleDoubleQuotes() {
-        StringTokenizer tokenizer = new StringTokenizer("'b \" c' d\n", " '\"", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context); // "'"
-        assertThat(context.statement(), is("'b \" c'"));
-    }
-
-}
+@Test
+void singleDoubleQuotes() {StringTokenizer tokenizer = new StringTokenizer("'b \" c' d\n", " '\"", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context); // "'"
+assertThat(context.statement(), is("'b \" c'"));} }

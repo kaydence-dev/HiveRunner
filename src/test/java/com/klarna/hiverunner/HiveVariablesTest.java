@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,11 +19,12 @@ package com.klarna.hiverunner;
 import com.klarna.hiverunner.annotations.HiveSQL;
 import org.junit.jupiter.api.Assertions;
 import org.junit.Rule;
-import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 
-@RunWith(StandaloneHiveRunner.class)
+import org.junit.jupiter.api.extension.ExtendWith;
+
+@ExtendWith(HiveRunnerExtension.class)
 public class HiveVariablesTest {
 
     @Rule
@@ -33,25 +34,21 @@ public class HiveVariablesTest {
     public HiveShell shell;
 
     @Test
-    public void substitutedVariablesShouldBeExpanded() {
-        shell.setHiveConfValue("origin", "spanish");
-        shell.start();
-
-        Assertions.assertEquals("The spanish fox", shell.expandVariableSubstitutes("The ${hiveconf:origin} fox"));
-    }
+    void substitutedVariablesShouldBeExpanded() {shell.setHiveConfValue("origin", "spanish");
+    shell.start();
+    
+    Assertions.assertEquals("The spanish fox", shell.expandVariableSubstitutes("The ${hiveconf:origin} fox"));}
 
     @Test
-    public void nestedSubstitutesShouldBeExpanded() {
-        shell.setHiveVarValue("origin", "${hiveconf:origin2}");
-        shell.setHiveConfValue("origin2", "spanish");
-        shell.setHiveConfValue("animal", "fox");
-        shell.setHiveConfValue("origin_animal", "${hivevar:origin} ${hiveconf:animal}");
-        shell.setHiveConfValue("substitute", "origin_animal");
-        shell.start();
-
-        Assertions.assertEquals("The spanish fox",
-                shell.expandVariableSubstitutes("The ${hiveconf:${hiveconf:substitute}}"));
-    }
+    void nestedSubstitutesShouldBeExpanded() {shell.setHiveVarValue("origin", "${hiveconf:origin2}");
+    shell.setHiveConfValue("origin2", "spanish");
+    shell.setHiveConfValue("animal", "fox");
+    shell.setHiveConfValue("origin_animal", "${hivevar:origin} ${hiveconf:animal}");
+    shell.setHiveConfValue("substitute", "origin_animal");
+    shell.start();
+    
+    Assertions.assertEquals("The spanish fox",
+            shell.expandVariableSubstitutes("The ${hiveconf:${hiveconf:substitute}}"));}
 
     @Test
     @SuppressWarnings("deprecation")
@@ -68,42 +65,32 @@ public class HiveVariablesTest {
     }
 
     @Test
-    public void unexpandableSubstitutesShouldNotBeExpanded() {
-        shell.setHiveConfValue("origin", "spanish");
-        shell.start();
-        Assertions.assertEquals("The spanish ${hiveconf:animal}",
-                shell.expandVariableSubstitutes("The ${hiveconf:origin} ${hiveconf:animal}"));
-    }
+    void unexpandableSubstitutesShouldNotBeExpanded() {shell.setHiveConfValue("origin", "spanish");
+    shell.start();
+    Assertions.assertEquals("The spanish ${hiveconf:animal}",
+            shell.expandVariableSubstitutes("The ${hiveconf:origin} ${hiveconf:animal}"));}
 
     @Test
-    public void testHiveVarCli() {
-        shell.addSetupScript("set hivevar:foobar=fox");
-        shell.start();
-        Assertions.assertEquals("fox love fox", shell.expandVariableSubstitutes("${hivevar:foobar} love ${foobar}"));
-    }
+    void testHiveVarCli() {shell.addSetupScript("set hivevar:foobar=fox");
+    shell.start();
+    Assertions.assertEquals("fox love fox", shell.expandVariableSubstitutes("${hivevar:foobar} love ${foobar}"));}
 
     @Test
-    public void testHiveVar() {
-        shell.setHiveVarValue("foobar", "fox");
-        shell.start();
-        Assertions.assertEquals("fox love fox", shell.expandVariableSubstitutes("${hivevar:foobar} love ${foobar}"));
-    }
+    void testHiveVar() {shell.setHiveVarValue("foobar", "fox");
+    shell.start();
+    Assertions.assertEquals("fox love fox", shell.expandVariableSubstitutes("${hivevar:foobar} love ${foobar}"));}
 
     @Test
-    public void testSystemVar() {
-        System.setProperty("foo", "dog");
-        System.setProperty("bar", "nice");
-        shell.start();
-        shell.execute("Create database ${system:bar}${system:foo}");
-        Assertions.assertEquals("nice dog", shell.expandVariableSubstitutes("${system:bar} ${system:foo}"));
-    }
+    void testSystemVar() {System.setProperty("foo", "dog");
+    System.setProperty("bar", "nice");
+    shell.start();
+    shell.execute("Create database ${system:bar}${system:foo}");
+    Assertions.assertEquals("nice dog", shell.expandVariableSubstitutes("${system:bar} ${system:foo}"));}
 
     @Test
-    public void testEnvironmentVar() {
-        environmentVariables.set("foo", "dog");
-        environmentVariables.set("bar", "nice");
-        shell.start();
-        shell.execute("Create database ${env:bar}${env:foo}");
-        Assertions.assertEquals("nice dog", shell.expandVariableSubstitutes("${env:bar} ${env:foo}"));
-    }
+    void testEnvironmentVar() {environmentVariables.set("foo", "dog");
+    environmentVariables.set("bar", "nice");
+    shell.start();
+    shell.execute("Create database ${env:bar}${env:foo}");
+    Assertions.assertEquals("nice dog", shell.expandVariableSubstitutes("${env:bar} ${env:foo}"));}
 }

@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,12 +16,13 @@
  */
 package com.klarna.hiverunner.examples.junit4;
 
+import com.klarna.hiverunner.HiveRunnerExtension;
 import com.klarna.hiverunner.HiveShell;
 import com.klarna.hiverunner.StandaloneHiveRunner;
 import com.klarna.hiverunner.annotations.HiveSQL;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
@@ -33,13 +34,13 @@ import java.util.List;
     set the HiveConf values and, before executing any queries, manually start the HIveRunner shell. Make sure this is
     done first in your test setup. like shown in the example below.
  */
-@RunWith(StandaloneHiveRunner.class)
+@ExtendWith(HiveRunnerExtension.class)
 public class SetHiveConfValuesTest {
 
     @HiveSQL(files = {}, autoStart = false)
     private HiveShell shell;
 
-    @Before
+    @BeforeEach
     public void setupDatabases() {
         shell.setHiveConfValue("cutoff", "50");
         shell.start();
@@ -60,11 +61,9 @@ public class SetHiveConfValuesTest {
     }
 
     @Test
-    public void useHiveConfValues() {
-        List<Object[]> result = shell.executeStatement("select message from source_db.table_a where value > ${hiveconf:cutoff}");
-
-        for (Object[] row : result) {
-            System.out.print(row[0] + " ");
-        }
-    }
+    void useHiveConfValues() {List<Object[]> result = shell.executeStatement("select message from source_db.table_a where value > ${hiveconf:cutoff}");
+    
+    for (Object[] row : result) {
+        System.out.print(row[0] + " ");
+    }}
 }

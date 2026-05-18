@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,32 +32,28 @@ public class MultipleExecutionEnginesTest {
 
 
     @Test
-    public void test() throws IOException {
-        shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/foo/data.txt").write("a,b,c\nd,e,f".getBytes());
-        shell.addSetupScript(
-                "create external table foo (s1 string, s2 string, s3 string) " +
-                        "ROW FORMAT DELIMITED " +
-                        "FIELDS TERMINATED BY ',' " +
-                        "LOCATION '${hiveconf:hadoop.tmp.dir}/foo/'");
-        shell.start();
-
-        Assertions.assertEquals(Arrays.asList("a\tb\tc", "d\te\tf"), shell.executeQuery("select * from foo"));
-
-        shell.execute("set hive.tez.container.size=512");
-        shell.execute("set hive.execution.engine=tez");
-        Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
-
-        shell.execute("set hive.execution.engine=mr");
-        Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
-
-        shell.execute("set hive.execution.engine=tez");
-        Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
-
-        shell.execute("set hive.execution.engine=mr");
-        Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
-
-
-    }
+    void test() throws IOException { shell.getResourceOutputStream("${hiveconf:hadoop.tmp.dir}/foo/data.txt").write("a,b,c\nd,e,f".getBytes());
+    shell.addSetupScript(
+            "create external table foo (s1 string, s2 string, s3 string) " +
+                    "ROW FORMAT DELIMITED " +
+                    "FIELDS TERMINATED BY ',' " +
+                    "LOCATION '${hiveconf:hadoop.tmp.dir}/foo/'");
+    shell.start();
+    
+    Assertions.assertEquals(Arrays.asList("a\tb\tc", "d\te\tf"), shell.executeQuery("select * from foo"));
+    
+    shell.execute("set hive.tez.container.size=512");
+    shell.execute("set hive.execution.engine=tez");
+    Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
+    
+    shell.execute("set hive.execution.engine=mr");
+    Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
+    
+    shell.execute("set hive.execution.engine=tez");
+    Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo"));
+    
+    shell.execute("set hive.execution.engine=mr");
+    Assertions.assertEquals(Arrays.asList("2"), shell.executeQuery("select count(1) from foo")); }
 
 
 }

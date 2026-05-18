@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,33 +46,27 @@ public class UserDefinedFunctionTest {
     public HiveShell hiveShell;
 
     @Test
-    public void udfMax() {
-        hiveShell.addResource(hdfsSource + "/data.csv",
-                "123\tv1\n" +
-                        "124\tv2\n" +
-                        "125\tv3");
-        hiveShell.start();
-        Assertions.assertEquals(Arrays.asList("125"), hiveShell.executeQuery("SELECT max(id) FROM udf_test"));
-    }
+    void udfMax() {hiveShell.addResource(hdfsSource + "/data.csv",
+            "123\tv1\n" +
+                    "124\tv2\n" +
+                    "125\tv3");
+    hiveShell.start();
+    Assertions.assertEquals(Arrays.asList("125"), hiveShell.executeQuery("SELECT max(id) FROM udf_test"));}
 
     @Test
-    public void udfMin() {
-        hiveShell.addResource(hdfsSource + "/data.csv",
-                "123\tv1\n" +
-                        "124\tv2\n" +
-                        "125\tv3");
-        hiveShell.start();
-        Assertions.assertEquals(Arrays.asList("123"), hiveShell.executeQuery("SELECT min(id) FROM udf_test"));
-    }
+    void udfMin() {hiveShell.addResource(hdfsSource + "/data.csv",
+            "123\tv1\n" +
+                    "124\tv2\n" +
+                    "125\tv3");
+    hiveShell.start();
+    Assertions.assertEquals(Arrays.asList("123"), hiveShell.executeQuery("SELECT min(id) FROM udf_test"));}
 
     @Test
-    public void regexp_extract() {
-        hiveShell.addResource(hdfsSource + "/data.csv", "1\t123ABC");
-        hiveShell.start();
-        List<String> expected = Arrays.asList("123");
-        List<String> actual = hiveShell.executeQuery("SELECT regexp_extract(value, '([0-9]*)[A-Z]*', 1) FROM udf_test");
-        Assertions.assertEquals(expected, actual);
-    }
+    void regexp_extract() {hiveShell.addResource(hdfsSource + "/data.csv", "1\t123ABC");
+    hiveShell.start();
+    List<String> expected = Arrays.asList("123");
+    List<String> actual = hiveShell.executeQuery("SELECT regexp_extract(value, '([0-9]*)[A-Z]*', 1) FROM udf_test");
+    Assertions.assertEquals(expected, actual);}
 
 
 }

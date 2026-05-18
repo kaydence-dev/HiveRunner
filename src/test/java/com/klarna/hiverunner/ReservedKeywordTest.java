@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -51,11 +51,7 @@ public class ReservedKeywordTest {
      * This test verifies that we still can use the identifier by adding a backtick quote.
      */
     @Test
-    public void reservedKeywordsShouldBeAllowedWhenIdentifierHasBacktickQuote() throws IOException {
-
-        hiveShell.addSetupScript("CREATE table FOO (`date` String, `timestamp` string, `update` string)");
-
-        hiveShell.start();
-
-    }
+    void reservedKeywordsShouldBeAllowedWhenIdentifierHasBacktickQuote() throws IOException { hiveShell.addSetupScript("CREATE table FOO (`date` String, `timestamp` string, `update` string)");
+    
+    hiveShell.start(); }
 }

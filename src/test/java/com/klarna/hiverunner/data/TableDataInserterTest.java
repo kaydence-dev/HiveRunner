@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,36 +59,34 @@ public class TableDataInserterTest {
     }
 
     @Test
-    public void insertsRowsIntoExistingTable() {
-        Multimap<Map<String, String>, HCatRecord> data = ImmutableMultimap
-                .<Map<String, String>, HCatRecord>builder()
-                .put(of("local_date", "2015-10-14"), new DefaultHCatRecord(asList((Object) "aa", "bb")))
-                .put(of("local_date", "2015-10-14"), new DefaultHCatRecord(asList((Object) "aa2", "bb2")))
-                .put(of("local_date", "2015-10-14"), new DefaultHCatRecord(asList((Object) "cc", "dd")))
-                .put(of("local_date", "2015-10-15"), new DefaultHCatRecord(asList((Object) "ee", "ff")))
-                .build();
-
-        TableDataInserter inserter = new TableDataInserter(TEST_DB, TEST_TABLE, hiveShell.getHiveConf());
-        inserter.insert(data);
-
-        List<String> result = hiveShell.executeQuery("select * from testdb.test_table");
-        Collections.sort(result);
-
-        assertEquals(4, result.size());
-        assertEquals("aa", result.get(0).split("\t")[0]);
-        assertEquals("bb", result.get(0).split("\t")[1]);
-        assertEquals("2015-10-14", result.get(0).split("\t")[2]);
-
-        assertEquals("aa2", result.get(1).split("\t")[0]);
-        assertEquals("bb2", result.get(1).split("\t")[1]);
-        assertEquals("2015-10-14", result.get(1).split("\t")[2]);
-
-        assertEquals("cc", result.get(2).split("\t")[0]);
-        assertEquals("dd", result.get(2).split("\t")[1]);
-        assertEquals("2015-10-14", result.get(2).split("\t")[2]);
-
-        assertEquals("ee", result.get(3).split("\t")[0]);
-        assertEquals("ff", result.get(3).split("\t")[1]);
-        assertEquals("2015-10-15", result.get(3).split("\t")[2]);
-    }
+    void insertsRowsIntoExistingTable() {Multimap<Map<String, String>, HCatRecord> data = ImmutableMultimap
+            .<Map<String, String>, HCatRecord>builder()
+            .put(of("local_date", "2015-10-14"), new DefaultHCatRecord(asList((Object) "aa", "bb")))
+            .put(of("local_date", "2015-10-14"), new DefaultHCatRecord(asList((Object) "aa2", "bb2")))
+            .put(of("local_date", "2015-10-14"), new DefaultHCatRecord(asList((Object) "cc", "dd")))
+            .put(of("local_date", "2015-10-15"), new DefaultHCatRecord(asList((Object) "ee", "ff")))
+            .build();
+    
+    TableDataInserter inserter = new TableDataInserter(TEST_DB, TEST_TABLE, hiveShell.getHiveConf());
+    inserter.insert(data);
+    
+    List<String> result = hiveShell.executeQuery("select * from testdb.test_table");
+    Collections.sort(result);
+    
+    assertEquals(4, result.size());
+    assertEquals("aa", result.get(0).split("\t")[0]);
+    assertEquals("bb", result.get(0).split("\t")[1]);
+    assertEquals("2015-10-14", result.get(0).split("\t")[2]);
+    
+    assertEquals("aa2", result.get(1).split("\t")[0]);
+    assertEquals("bb2", result.get(1).split("\t")[1]);
+    assertEquals("2015-10-14", result.get(1).split("\t")[2]);
+    
+    assertEquals("cc", result.get(2).split("\t")[0]);
+    assertEquals("dd", result.get(2).split("\t")[1]);
+    assertEquals("2015-10-14", result.get(2).split("\t")[2]);
+    
+    assertEquals("ee", result.get(3).split("\t")[0]);
+    assertEquals("ff", result.get(3).split("\t")[1]);
+    assertEquals("2015-10-15", result.get(3).split("\t")[2]);}
 }

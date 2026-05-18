@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,15 +24,8 @@ import static com.klarna.hiverunner.sql.cli.CommentUtil.stripFullLineComments;
 
 import org.junit.jupiter.api.Test;
 
-public class CommentUtilTest {
+class CommentUtilTest { @Test
+void nothingToStrip() {assertThat(stripFullLineComments("a;\nb;\n"), is(equalTo("a;\nb;")));}
 
-    @Test
-    public void nothingToStrip() {
-        assertThat(stripFullLineComments("a;\nb;\n"), is(equalTo("a;\nb;")));
-    }
-
-    @Test
-    public void commentToStrip() {
-        assertThat(stripFullLineComments("a;\n-- comment\nb;\n"), is(equalTo("a;\nb;")));
-    }
-}
+@Test
+void commentToStrip() {assertThat(stripFullLineComments("a;\n-- comment\nb;\n"), is(equalTo("a;\nb;")));} }

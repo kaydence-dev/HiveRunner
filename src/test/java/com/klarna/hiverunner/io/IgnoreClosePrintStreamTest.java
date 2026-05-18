@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,10 +33,8 @@ public class IgnoreClosePrintStreamTest {
     private PrintStream printStream;
 
     @Test
-    public void closeIgnored() {
-        IgnoreClosePrintStream ignoreClosePrintStream = new IgnoreClosePrintStream(printStream);
-        ignoreClosePrintStream.close();
-        verify(printStream, never()).close();
-    }
+    void closeIgnored() {IgnoreClosePrintStream ignoreClosePrintStream = new IgnoreClosePrintStream(printStream);
+    ignoreClosePrintStream.close();
+    verify(printStream, never()).close();}
 
 }

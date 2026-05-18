@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,24 +44,18 @@ public class ConsumerEolTest {
     }
 
     @Test
-    public void consumeLine() {
-        when(tokenizer.nextElement()).thenReturn("a", " ", "b", "\n");
-        when(tokenizer.hasMoreElements()).thenReturn(true, true, true, true, false);
-        assertThat(UNTIL_EOL.consume(context), is("a b\n"));
-    }
+    void consumeLine() {when(tokenizer.nextElement()).thenReturn("a", " ", "b", "\n");
+    when(tokenizer.hasMoreElements()).thenReturn(true, true, true, true, false);
+    assertThat(UNTIL_EOL.consume(context), is("a b\n"));}
 
     @Test
-    public void consumeNoCR() {
-        when(tokenizer.nextElement()).thenReturn("a", " ", "b");
-        when(tokenizer.hasMoreElements()).thenReturn(true, true, true, false);
-        assertThat(UNTIL_EOL.consume(context), is("a b"));
-    }
+    void consumeNoCR() {when(tokenizer.nextElement()).thenReturn("a", " ", "b");
+    when(tokenizer.hasMoreElements()).thenReturn(true, true, true, false);
+    assertThat(UNTIL_EOL.consume(context), is("a b"));}
 
     @Test
-    public void consumeMultiLine() {
-        when(tokenizer.nextElement()).thenReturn("a", " ", "b", "\n", "c");
-        when(tokenizer.hasMoreElements()).thenReturn(true, true, true, true, true, false);
-        assertThat(UNTIL_EOL.consume(context), is("a b\n"));
-    }
+    void consumeMultiLine() {when(tokenizer.nextElement()).thenReturn("a", " ", "b", "\n", "c");
+    when(tokenizer.hasMoreElements()).thenReturn(true, true, true, true, true, false);
+    assertThat(UNTIL_EOL.consume(context), is("a b\n"));}
 
 }

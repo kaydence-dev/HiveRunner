@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ package com.klarna.hiverunner.builder;
 import static com.google.common.base.Charsets.UTF_8;
 
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,14 +33,15 @@ import com.klarna.hiverunner.sql.cli.hive.HiveCliEmulator;
 import org.apache.commons.collections.MapUtils;
 import org.apache.hadoop.hive.conf.HiveConf;
 import org.apache.hive.service.cli.CLIService;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.Test;
+
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.File;
 import java.io.IOException;
@@ -50,229 +51,231 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class HiveShellBaseTest {
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    @TempDir
+    File tempDir;
 
     private HiveServerContainer container;
     @Captor
     private ArgumentCaptor<String> hiveSqlStatementCaptor;
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void variableSubstitutionShouldBlowUpIfShellIsNotStarted() {
-        HiveShell shell = createHiveCliShell("origin", "spanish");
-        shell.expandVariableSubstitutes("The ${hiveconf:origin} fox");
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            HiveShell shell = createHiveCliShell("origin", "spanish");
+            shell.expandVariableSubstitutes("The ${hiveconf:origin} fox");
+        });
     }
 
     @Test
-    public void setupScriptMayBeAddedBeforeStart() throws IOException {
-        HiveShell shell = createHiveCliShell();
-        shell.addSetupScript("foo");
-        shell.addSetupScripts(tempFolder.newFile("foo"));
-    }
+    void setupScriptMayBeAddedBeforeStart() throws IOException { HiveShell shell = createHiveCliShell();
+    shell.addSetupScript("foo");
+    File fooFile = new File(tempDir, "foo");
+    fooFile.createNewFile();
+    shell.addSetupScripts(fooFile); }
 
     @Test
-    public void setupScriptsShouldBeExecutedAtStart() throws IOException {
-        HiveShell shell = createHiveCliShell();
-        shell.addSetupScript("foo");
-        shell.addSetupScripts(tempFolder.newFile("foo"));
-        shell.start();
-    }
+    void setupScriptsShouldBeExecutedAtStart() throws IOException { HiveShell shell = createHiveCliShell();
+    shell.addSetupScript("foo");
+    File fooFile = new File(tempDir, "foo");
+    fooFile.createNewFile();
+    shell.addSetupScripts(fooFile);
+    shell.start(); }
 
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void setupScriptMayNotBeAddedAfterShellIsStarted() {
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.addSetupScript("foo");
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            HiveShell shell = createHiveCliShell();
+            shell.start();
+            shell.addSetupScript("foo");
+        });
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void invalidFilePathShouldThrowException() {
-        HiveShell shell = createHiveCliShell();
-        shell.addSetupScripts(new File("foo"));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            HiveShell shell = createHiveCliShell();
+            shell.addSetupScripts(new File("foo"));
+        });
     }
 
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void setupScriptsMayNotBeAddedAfterShellIsStarted() throws IOException {
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.addSetupScripts(tempFolder.newFile("foo"));
+        File fooFile = new File(tempDir, "foo");
+        fooFile.createNewFile();
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            HiveShell shell = createHiveCliShell();
+            shell.start();
+            shell.addSetupScripts(fooFile);
+        });
     }
 
     @Test
-    public void executeScriptFile() throws IOException {
-        String hiveSql = "use default";
-
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(hiveSql, file, UTF_8);
-
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.execute(file);
-
-        verify(container).executeStatement(hiveSql);
-    }
+    void executeScriptFile() throws IOException { String hiveSql = "use default";
+    
+    File file = new File(tempDir, "script.sql");
+    Files.write(hiveSql, file, UTF_8);
+    
+    HiveShell shell = createHiveCliShell();
+    shell.start();
+    shell.execute(file);
+    
+    verify(container).executeStatement(hiveSql); }
 
     @Test
-    public void executeScriptCharsetFile() throws IOException {
-        String hiveSql = "use default";
-
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(hiveSql, file, UTF_8);
-
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.execute(UTF_8, file);
-
-        verify(container).executeStatement(hiveSql);
-    }
+    void executeScriptCharsetFile() throws IOException { String hiveSql = "use default";
+    
+    File file = new File(tempDir, "script.sql");
+    Files.write(hiveSql, file, UTF_8);
+    
+    HiveShell shell = createHiveCliShell();
+    shell.start();
+    shell.execute(UTF_8, file);
+    
+    verify(container).executeStatement(hiveSql); }
 
     @Test
-    public void executeScriptPath() throws IOException {
-        String hiveSql = "use default";
-
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(hiveSql, file, UTF_8);
-
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.execute(Paths.get(file.toURI()));
-
-        verify(container).executeStatement(hiveSql);
-    }
+    void executeScriptPath() throws IOException { String hiveSql = "use default";
+    
+    File file = new File(tempDir, "script.sql");
+    Files.write(hiveSql, file, UTF_8);
+    
+    HiveShell shell = createHiveCliShell();
+    shell.start();
+    shell.execute(Paths.get(file.toURI()));
+    
+    verify(container).executeStatement(hiveSql); }
 
     @Test
-    public void executeScriptCharsetPath() throws IOException {
-        String hiveSql = "use default";
+    void executeScriptCharsetPath() throws IOException { String hiveSql = "use default";
+    
+    File file = new File(tempDir, "script.sql");
+    Files.write(hiveSql, file, UTF_8);
+    
+    HiveShell shell = createHiveCliShell();
+    shell.start();
+    shell.execute(UTF_8, Paths.get(file.toURI()));
+    
+    verify(container).executeStatement(hiveSql); }
 
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(hiveSql, file, UTF_8);
-
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.execute(UTF_8, Paths.get(file.toURI()));
-
-        verify(container).executeStatement(hiveSql);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void executeScriptFileNotExists() throws IOException {
-        File file = new File(tempFolder.getRoot(), "script.sql");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            File file = new File(tempDir, "script.sql");
 
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-        shell.execute(UTF_8, Paths.get(file.toURI()));
+            HiveShell shell = createHiveCliShell();
+            shell.start();
+            shell.execute(UTF_8, Paths.get(file.toURI()));
+        });
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void executeScriptNotStarted() throws IOException {
-        File file = new File(tempFolder.getRoot(), "script.sql");
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            File file = new File(tempDir, "script.sql");
 
-        HiveShell shell = createHiveCliShell();
-        shell.execute(UTF_8, Paths.get(file.toURI()));
+            HiveShell shell = createHiveCliShell();
+            shell.execute(UTF_8, Paths.get(file.toURI()));
+        });
     }
 
     @Test
-    public void executeQueryFromFile() throws IOException {
-        HiveShell shell = createHiveCliShell();
-        shell.start();
+    void executeQueryFromFile() throws IOException { HiveShell shell = createHiveCliShell();
+    shell.start();
+    
+    String statement = "select current_database(), NULL, 100";
+    when(container.executeStatement(statement)).thenReturn(Arrays.<Object[]>asList(new Object[]{"default", null, 100}));
+    String hiveSql = statement + ";";
+    
+    File file = new File(tempDir, "script.sql");
+    Files.write(hiveSql, file, UTF_8);
+    
+    List<String> results = shell.executeQuery(UTF_8, Paths.get(file.toURI()), "xxx", "yyy");
+    assertThat(results.size(), is(1));
+    assertThat(results.get(0), is("defaultxxxyyyxxx100")); }
 
-        String statement = "select current_database(), NULL, 100";
-        when(container.executeStatement(statement)).thenReturn(Arrays.<Object[]>asList(new Object[]{"default", null, 100}));
-        String hiveSql = statement + ";";
-
-        File file = tempFolder.newFile("script.sql");
-        Files.write(hiveSql, file, UTF_8);
-
-        List<String> results = shell.executeQuery(UTF_8, Paths.get(file.toURI()), "xxx", "yyy");
-        assertThat(results.size(), is(1));
-        assertThat(results.get(0), is("defaultxxxyyyxxx100"));
-    }
-
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void executeQueryFromFileMoreThanOneStatement() throws IOException {
-        HiveShell shell = createHiveCliShell();
-        shell.start();
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            HiveShell shell = createHiveCliShell();
+            shell.start();
 
-        String hiveSql = "use default;\nselect current_database(), NULL, 100;";
+            String hiveSql = "use default;\nselect current_database(), NULL, 100;";
 
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(hiveSql, file, UTF_8);
+            File file = new File(tempDir, "script.sql");
+            Files.write(hiveSql, file, UTF_8);
 
-        shell.executeQuery(UTF_8, Paths.get(file.toURI()), "xxx", "yyy");
+            shell.executeQuery(UTF_8, Paths.get(file.toURI()), "xxx", "yyy");
+        });
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void executeQueryFromFileZeroStatements() throws IOException {
-        HiveShell shell = createHiveCliShell();
-        shell.start();
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            HiveShell shell = createHiveCliShell();
+            shell.start();
 
-        String hiveSql = "";
+            String hiveSql = "";
 
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(hiveSql, file, UTF_8);
+            File file = new File(tempDir, "script.sql");
+            Files.write(hiveSql, file, UTF_8);
 
-        shell.executeQuery(UTF_8, Paths.get(file.toURI()), "xxx", "yyy");
+            shell.executeQuery(UTF_8, Paths.get(file.toURI()), "xxx", "yyy");
+        });
     }
 
     @Test
-    public void scriptFilesAreImportedInQueries() throws IOException {
-        String hiveSql = "use default";
-
-        File importedFile = new File(tempFolder.getRoot(), "imported_script.sql");
-        Files.write(hiveSql, importedFile, UTF_8);
-
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-
-        String importhiveSql = "source " + importedFile.getAbsolutePath();
-        List<String> results = shell.executeQuery(importhiveSql);
-
-        assertThat(results.size(), is(0));
-        verify(container).executeStatement(hiveSql);
-    }
+    void scriptFilesAreImportedInQueries() throws IOException { String hiveSql = "use default";
+    
+    File importedFile = new File(tempDir, "imported_script.sql");
+    Files.write(hiveSql, importedFile, UTF_8);
+    
+    HiveShell shell = createHiveCliShell();
+    shell.start();
+    
+    String importhiveSql = "source " + importedFile.getAbsolutePath();
+    List<String> results = shell.executeQuery(importhiveSql);
+    
+    assertThat(results.size(), is(0));
+    verify(container).executeStatement(hiveSql); }
 
     @Test
-    public void scriptFilesAreImportedInOtherScriptsHiveCli() throws IOException {
-        String hiveSql = "use default";
-
-        File importedFile = new File(tempFolder.getRoot(), "imported_script.sql");
-        Files.write(hiveSql, importedFile, UTF_8);
-
-        HiveShell shell = createHiveCliShell();
-        shell.start();
-
-        String importhiveSql = "source " + importedFile.getAbsolutePath();
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(importhiveSql, file, UTF_8);
-
-        shell.execute(file);
-
-        verify(container).executeStatement(hiveSql);
-    }
+    void scriptFilesAreImportedInOtherScriptsHiveCli() throws IOException { String hiveSql = "use default";
+    
+    File importedFile = new File(tempDir, "imported_script.sql");
+    Files.write(hiveSql, importedFile, UTF_8);
+    
+    HiveShell shell = createHiveCliShell();
+    shell.start();
+    
+    String importhiveSql = "source " + importedFile.getAbsolutePath();
+    File file = new File(tempDir, "script.sql");
+    Files.write(importhiveSql, file, UTF_8);
+    
+    shell.execute(file);
+    
+    verify(container).executeStatement(hiveSql); }
 
     @Test
-    public void scriptFilesAreImportedInOtherScriptsBeeline() throws IOException {
-        String hiveSql = "use default";
-
-        File importedFile = new File(tempFolder.getRoot(), "imported_script.sql");
-        Files.write(hiveSql, importedFile, UTF_8);
-
-        HiveShell shell = createBeelineShell();
-        shell.start();
-
-        String importhiveSql = "!run " + importedFile.getAbsolutePath();
-        File file = new File(tempFolder.getRoot(), "script.sql");
-        Files.write(importhiveSql, file, UTF_8);
-
-        shell.execute(file);
-
-        verify(container).executeStatement(hiveSql);
-    }
+    void scriptFilesAreImportedInOtherScriptsBeeline() throws IOException { String hiveSql = "use default";
+    
+    File importedFile = new File(tempDir, "imported_script.sql");
+    Files.write(hiveSql, importedFile, UTF_8);
+    
+    HiveShell shell = createBeelineShell();
+    shell.start();
+    
+    String importhiveSql = "!run " + importedFile.getAbsolutePath();
+    File file = new File(tempDir, "script.sql");
+    Files.write(importhiveSql, file, UTF_8);
+    
+    shell.execute(file);
+    
+    verify(container).executeStatement(hiveSql); }
 
     private HiveShell createHiveCliShell(String... keyValues) {
         return createHiveShell(HiveCliEmulator.INSTANCE, keyValues);

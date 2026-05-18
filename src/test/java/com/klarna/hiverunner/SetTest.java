@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,8 +36,6 @@ public class SetTest {
      *  See https://github.com/klarna/HiveRunner/issues/94 for more details.
      */
     @Test
-    public void testWithSet() {
-        this.shell.execute(Paths.get("src/test/resources/SetTest/test_with_set.hql"));
-    }
+    void testWithSet() {this.shell.execute(Paths.get("src/test/resources/SetTest/test_with_set.hql"));}
 
 }

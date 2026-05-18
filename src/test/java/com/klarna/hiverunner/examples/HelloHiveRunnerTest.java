@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -57,30 +57,28 @@ public class HelloHiveRunnerTest {
     }
 
     @Test
-    public void testMaxValueByYear() {
-        /*
-         * Insert some source data
-         */
-        shell.insertInto("source_db", "test_table")
-                .withColumns("year", "value")
-                .addRow("2014", 3)
-                .addRow("2014", 4)
-                .addRow("2015", 2)
-                .addRow("2015", 5)
-                .commit();
-
-        /*
-         * Execute the query
-         */
-        shell.execute(Paths.get("src/test/resources/HelloHiveRunnerTest/calculate_max.sql"));
-
-        /*
-         * Verify the result
-         */
-        List<Object[]> result = shell.executeStatement("select * from my_schema.result");
-
-        assertEquals(2, result.size());
-        assertArrayEquals(new Object[]{"2014", 4}, result.get(0));
-        assertArrayEquals(new Object[]{"2015", 5}, result.get(1));
-    }
+    void testMaxValueByYear() {/*
+     * Insert some source data
+     */
+    shell.insertInto("source_db", "test_table")
+            .withColumns("year", "value")
+            .addRow("2014", 3)
+            .addRow("2014", 4)
+            .addRow("2015", 2)
+            .addRow("2015", 5)
+            .commit();
+    
+    /*
+     * Execute the query
+     */
+    shell.execute(Paths.get("src/test/resources/HelloHiveRunnerTest/calculate_max.sql"));
+    
+    /*
+     * Verify the result
+     */
+    List<Object[]> result = shell.executeStatement("select * from my_schema.result");
+    
+    assertEquals(2, result.size());
+    assertArrayEquals(new Object[]{"2014", 4}, result.get(0));
+    assertArrayEquals(new Object[]{"2015", 5}, result.get(1));}
 }

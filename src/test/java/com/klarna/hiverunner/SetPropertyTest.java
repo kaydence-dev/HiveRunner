@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,17 +28,13 @@ public class SetPropertyTest {
     private HiveShell shell;
 
     @Test
-    public void propertyShouldNotBeSetIfShellIsAlreadyStarted() {
-        shell.start();
-        Assertions.assertThrows(IllegalStateException.class, () -> shell.setHiveConfValue("foo", "bar"));
-    }
+    void propertyShouldNotBeSetIfShellIsAlreadyStarted() {shell.start();
+    Assertions.assertThrows(IllegalStateException.class, () -> shell.setHiveConfValue("foo", "bar"));}
 
     @Test
-    public void propertyShouldBeSetInHiveConfiguration() {
-        shell.setHiveConfValue("foo", "bar");
-        shell.start();
-        Assertions.assertEquals("bar", shell.getHiveConf().get("foo"));
-    }
+    void propertyShouldBeSetInHiveConfiguration() {shell.setHiveConfValue("foo", "bar");
+    shell.start();
+    Assertions.assertEquals("bar", shell.getHiveConf().get("foo"));}
 
 
 }

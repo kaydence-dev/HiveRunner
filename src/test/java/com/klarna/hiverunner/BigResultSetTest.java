@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,22 +39,19 @@ public class BigResultSetTest {
      * This test was added due to tests failing with result sets bigger than 100 rows.
      */
     @Test
-    public void bigResultSetTest() throws IOException {
-        hiveShell.setHiveConfValue("location", "${hiveconf:hadoop.tmp.dir}/foo");
-        hiveShell.addSetupScript("CREATE table FOO (s String) LOCATION '${hiveconf:location}'");
-        OutputStream ros = hiveShell.getResourceOutputStream("${hiveconf:location}/foo.data");
-
-        List<String> rows = new ArrayList<>();
-
-        for (int i = 0; i < 1099; i++) {
-            String row = UUID.randomUUID().toString();
-            rows.add(row);
-            ros.write((row + "\n").getBytes());
-        }
-
-        hiveShell.start();
-
-        Assertions.assertEquals(rows, hiveShell.executeQuery("select * from FOO"));
-
+    void bigResultSetTest() throws IOException { hiveShell.setHiveConfValue("location", "${hiveconf:hadoop.tmp.dir}/foo");
+    hiveShell.addSetupScript("CREATE table FOO (s String) LOCATION '${hiveconf:location}'");
+    OutputStream ros = hiveShell.getResourceOutputStream("${hiveconf:location}/foo.data");
+    
+    List<String> rows = new ArrayList<>();
+    
+    for (int i = 0; i < 1099; i++) {
+        String row = UUID.randomUUID().toString();
+        rows.add(row);
+        ros.write((row + "\n").getBytes());
     }
+    
+    hiveShell.start();
+    
+    Assertions.assertEquals(rows, hiveShell.executeQuery("select * from FOO")); }
 }

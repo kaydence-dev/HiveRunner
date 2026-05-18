@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,19 +52,15 @@ public class AbstractImportPostProcessorTest {
     }
 
     @Test
-    public void scriptImport() {
-        when(lexer.applyToPath(Paths.get(PATH))).thenReturn(expected);
-        PostProcessor processor = new TestAbstractImportPostProcessor(true, PATH, lexer);
-        List<String> actual = processor.statement(IMPORT_STATEMENT);
-        assertThat(actual, is(equalTo(expected)));
-    }
+    void scriptImport() {when(lexer.applyToPath(Paths.get(PATH))).thenReturn(expected);
+    PostProcessor processor = new TestAbstractImportPostProcessor(true, PATH, lexer);
+    List<String> actual = processor.statement(IMPORT_STATEMENT);
+    assertThat(actual, is(equalTo(expected)));}
 
     @Test
-    public void nonScriptImport() {
-        PostProcessor processor = new TestAbstractImportPostProcessor(false, null, lexer);
-        List<String> actual = processor.statement(NON_IMPORT_STATEMENT);
-        assertThat(actual, is(equalTo(expected)));
-    }
+    void nonScriptImport() {PostProcessor processor = new TestAbstractImportPostProcessor(false, null, lexer);
+    List<String> actual = processor.statement(NON_IMPORT_STATEMENT);
+    assertThat(actual, is(equalTo(expected)));}
 
     private static class TestAbstractImportPostProcessor extends AbstractImportPostProcessor {
 

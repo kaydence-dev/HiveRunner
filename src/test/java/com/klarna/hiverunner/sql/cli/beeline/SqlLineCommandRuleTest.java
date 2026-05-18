@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,21 +36,17 @@ public class SqlLineCommandRuleTest {
     private Context context;
 
     @Test
-    public void handleStart() {
-        when(context.statement()).thenReturn(" ");
-        SqlLineCommandRule.INSTANCE.handle("token", context);
-        verify(context).append("token");
-        verify(context).appendWith(Consumer.UNTIL_EOL);
-        verify(context).flush();
-    }
+    void handleStart() {when(context.statement()).thenReturn(" ");
+    SqlLineCommandRule.INSTANCE.handle("token", context);
+    verify(context).append("token");
+    verify(context).appendWith(Consumer.UNTIL_EOL);
+    verify(context).flush();}
 
     @Test
-    public void handleOther() {
-        when(context.statement()).thenReturn("statement");
-        SqlLineCommandRule.INSTANCE.handle("token", context);
-        verify(context).append("token");
-        verify(context, never()).appendWith(any(Consumer.class));
-        verify(context, never()).flush();
-    }
+    void handleOther() {when(context.statement()).thenReturn("statement");
+    SqlLineCommandRule.INSTANCE.handle("token", context);
+    verify(context).append("token");
+    verify(context, never()).appendWith(any(Consumer.class));
+    verify(context, never()).flush();}
 
 }

@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,81 +48,60 @@ public class InsertIntoTableTest {
     }
 
     @Test
-    public void withColumns() {
-        String[] columns = new String[]{"columnA", "columnB"};
-        insert.withColumns(columns);
-
-        verify(builder).withColumns(columns);
-    }
+    void withColumns() {String[] columns = new String[]{"columnA", "columnB"};
+    insert.withColumns(columns);
+    
+    verify(builder).withColumns(columns);}
 
     @Test
-    public void withAllColumns() {
-        insert.withAllColumns();
-
-        verify(builder).withAllColumns();
-    }
+    void withAllColumns() {insert.withAllColumns();
+    
+    verify(builder).withAllColumns();}
 
     @Test
-    public void newRow() {
-        insert.newRow();
-
-        verify(builder).newRow();
-    }
+    void newRow() {insert.newRow();
+    
+    verify(builder).newRow();}
 
     @Test
-    public void addRow() {
-        Object[] row = new Object[]{"columnA"};
-        insert.addRow(row);
-
-        verify(builder).addRow(row);
-    }
+    void addRow() {Object[] row = new Object[]{"columnA"};
+    insert.addRow(row);
+    
+    verify(builder).addRow(row);}
 
     @Test
-    public void setRow() {
-        Object[] row = new Object[]{"columnA"};
-        insert.setRow(row);
-
-        verify(builder).setRow(row);
-    }
+    void setRow() {Object[] row = new Object[]{"columnA"};
+    insert.setRow(row);
+    
+    verify(builder).setRow(row);}
 
     @Test
-    public void addRows() {
-        File file = new File("foo");
-        insert.addRowsFromTsv(file);
-
-        verify(builder).addRowsFromTsv(file);
-    }
+    void addRows() {File file = new File("foo");
+    insert.addRowsFromTsv(file);
+    
+    verify(builder).addRowsFromTsv(file);}
 
     @Test
-    public void addRowsWithFileParser() {
-        File file = new File("foo");
-        FileParser parser = new TsvFileParser();
-        insert.addRowsFrom(file, parser);
-
-        verify(builder).addRowsFrom(file, parser);
-    }
+    void addRowsWithFileParser() {File file = new File("foo");
+    FileParser parser = new TsvFileParser();
+    insert.addRowsFrom(file, parser);
+    
+    verify(builder).addRowsFrom(file, parser);}
 
     @Test
-    public void copyRow() {
-        insert.copyRow();
-
-        verify(builder).copyRow();
-    }
+    void copyRow() {insert.copyRow();
+    
+    verify(builder).copyRow();}
 
     @Test
-    public void set() {
-        insert.set("a", "b");
-
-        verify(builder).set("a", "b");
-    }
+    void set() {insert.set("a", "b");
+    
+    verify(builder).set("a", "b");}
 
     @Test
-    public void commit() {
-        Multimap<Map<String, String>, HCatRecord> map = mock(Multimap.class);
-        when(builder.build()).thenReturn(map);
-        insert.commit();
-
-        verify(inserter).insert(map);
-
-    }
+    void commit() {Multimap<Map<String, String>, HCatRecord> map = mock(Multimap.class);
+    when(builder.build()).thenReturn(map);
+    insert.commit();
+    
+    verify(inserter).insert(map);}
 }

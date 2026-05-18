@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,12 +62,10 @@ public class SetHiveConfValuesTest {
     }
 
     @Test
-    public void useHiveConfValues() {
-        List<Object[]> result = shell.executeStatement(
-                "select message from source_db.table_a where value > ${hiveconf:cutoff}");
-
-        for (Object[] row : result) {
-            System.out.print(row[0] + " ");
-        }
-    }
+    void useHiveConfValues() {List<Object[]> result = shell.executeStatement(
+            "select message from source_db.table_a where value > ${hiveconf:cutoff}");
+    
+    for (Object[] row : result) {
+        System.out.print(row[0] + " ");
+    }}
 }
