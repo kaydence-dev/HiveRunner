@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,20 +64,16 @@ public class PartitionSupportTest {
 
 
     @Test
-    public void testSelectMax() throws TException, IOException {
-        Assertions.assertEquals(
-                Arrays.asList("11"),
-                hiveShell.executeQuery(String.format("select max(month) from %s", tableName)));
-
-        Assertions.assertEquals(
-                Arrays.asList("2"),
-                hiveShell.executeQuery(String.format("select min(month) from %s", tableName)));
-    }
+    void testSelectMax() throws TException { Assertions.assertEquals(
+            Arrays.asList("11"),
+            hiveShell.executeQuery(String.format("select max(month) from %s", tableName)));
+    
+    Assertions.assertEquals(
+            Arrays.asList("2"),
+            hiveShell.executeQuery(String.format("select min(month) from %s", tableName))); }
 
     @Test
-    public void testShowTables() {
-        Assertions.assertEquals(Arrays.asList(tableName), hiveShell.executeQuery("SHOW TABLES"));
-    }
+    void testShowTables() {Assertions.assertEquals(Arrays.asList(tableName), hiveShell.executeQuery("SHOW TABLES"));}
 
 
 }

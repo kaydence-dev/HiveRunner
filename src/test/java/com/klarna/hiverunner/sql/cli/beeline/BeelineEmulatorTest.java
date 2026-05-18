@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,30 +21,18 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-public class BeelineEmulatorTest {
+class BeelineEmulatorTest { @Test
+void testFullLineCommentAndSetStatementBeeLine() {String hiveSql = "-- hello\nset x=1;";
+assertThat(BeelineEmulator.INSTANCE.preProcessor().statement(hiveSql), is("set x=1;"));}
 
-    @Test
-    public void testFullLineCommentAndSetStatementBeeLine() {
-        String hiveSql = "-- hello\nset x=1;";
-        assertThat(BeelineEmulator.INSTANCE.preProcessor().statement(hiveSql), is("set x=1;"));
-    }
+@Test
+void testFullLineCommentStatementBeeLine() {String hiveSql = "-- hello";
+assertThat(BeelineEmulator.INSTANCE.preProcessor().statement(hiveSql), is(""));}
 
-    @Test
-    public void testFullLineCommentStatementBeeLine() {
-        String hiveSql = "-- hello";
-        assertThat(BeelineEmulator.INSTANCE.preProcessor().statement(hiveSql), is(""));
-    }
+@Test
+void testFullLineCommentAndSetScriptBeeLine() {String hiveSql = "-- hello\nset x=1;";
+assertThat(BeelineEmulator.INSTANCE.preProcessor().script(hiveSql), is("set x=1;"));}
 
-    @Test
-    public void testFullLineCommentAndSetScriptBeeLine() {
-        String hiveSql = "-- hello\nset x=1;";
-        assertThat(BeelineEmulator.INSTANCE.preProcessor().script(hiveSql), is("set x=1;"));
-    }
-
-    @Test
-    public void testFullLineCommentScriptBeeLine() {
-        String hiveSql = "-- hello";
-        assertThat(BeelineEmulator.INSTANCE.preProcessor().script(hiveSql), is(""));
-    }
-
-}
+@Test
+void testFullLineCommentScriptBeeLine() {String hiveSql = "-- hello";
+assertThat(BeelineEmulator.INSTANCE.preProcessor().script(hiveSql), is(""));} }

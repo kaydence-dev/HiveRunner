@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,50 +48,34 @@ public class SourceCommandPostProcessorTest {
     }
 
     @Test
-    public void isImport() {
-        assertThat(processor.isImport("source x"), is(true));
-    }
+    void isImport() {assertThat(processor.isImport("source x"), is(true));}
 
     @Test
-    public void isImportSpaces() {
-        assertThat(processor.isImport("    source x    "), is(true));
-    }
+    void isImportSpaces() {assertThat(processor.isImport("    source x    "), is(true));}
 
     @Test
-    public void isImportCaseInsensitive() {
-        assertThat(processor.isImport("SoUrCe x"), is(true));
-    }
+    void isImportCaseInsensitive() {assertThat(processor.isImport("SoUrCe x"), is(true));}
 
     @Test
-    public void isNotImport() {
-        assertThat(processor.isImport("SELECT * FROM x;"), is(false));
-    }
+    void isNotImport() {assertThat(processor.isImport("SELECT * FROM x;"), is(false));}
 
     @Test
-    public void importPathValid() {
-        assertThat(processor.getImportPath("source x y z"), is("x y z"));
-    }
+    void importPathValid() {assertThat(processor.getImportPath("source x y z"), is("x y z"));}
 
     @Test
-    public void importStatement() {
-        List<String> expected = asList("statement x");
-        when(lexer.applyToPath(Paths.get("x"))).thenReturn(expected);
-
-        assertThat(processor.statement("source x"), is(expected));
-    }
+    void importStatement() {List<String> expected = asList("statement x");
+    when(lexer.applyToPath(Paths.get("x"))).thenReturn(expected);
+    
+    assertThat(processor.statement("source x"), is(expected));}
 
     @Test
-    public void importStatementSpaces() {
-        List<String> expected = asList("statement x");
-        when(lexer.applyToPath(Paths.get("x"))).thenReturn(expected);
-
-        assertThat(processor.statement("    source x   "), is(expected));
-    }
+    void importStatementSpaces() {List<String> expected = asList("statement x");
+    when(lexer.applyToPath(Paths.get("x"))).thenReturn(expected);
+    
+    assertThat(processor.statement("    source x   "), is(expected));}
 
     @Test
-    public void generalStatement() {
-        List<String> expected = asList("SELECT * FROM x");
-        assertThat(processor.statement("SELECT * FROM x"), is(expected));
-    }
+    void generalStatement() {List<String> expected = asList("SELECT * FROM x");
+    assertThat(processor.statement("SELECT * FROM x"), is(expected));}
 
 }

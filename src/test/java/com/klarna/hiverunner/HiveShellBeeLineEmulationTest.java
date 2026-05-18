@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,49 +44,35 @@ public class HiveShellBeeLineEmulationTest {
 
     /** Failure described in HIVE-8396 should be avoided for beeline. */
     @Test
-    public void testQueryStripFullLineCommentFirstLine() {
-        beeLineShell.executeQuery("-- a\nset x=1");
-        List<String> results = beeLineShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testQueryStripFullLineCommentFirstLine() {beeLineShell.executeQuery("-- a\nset x=1");
+    List<String> results = beeLineShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     /** Beeline strips comment before assignment. */
     @Test
-    public void testQueryStripFullLineCommentNested() {
-        beeLineShell.executeQuery("set x=\n-- a\n1");
-        List<String> results = beeLineShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testQueryStripFullLineCommentNested() {beeLineShell.executeQuery("set x=\n-- a\n1");
+    List<String> results = beeLineShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     @Test
-    public void testQueryStripFullLineComment() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> beeLineShell.executeQuery("-- a"));
-    }
+    void testQueryStripFullLineComment() {Assertions.assertThrows(IllegalArgumentException.class, () -> beeLineShell.executeQuery("-- a"));}
 
     @Test
-    public void testScriptStripFullLineCommentFirstLine() {
-        beeLineShell.execute("-- a\nset x=1;");
-        List<String> results = beeLineShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testScriptStripFullLineCommentFirstLine() {beeLineShell.execute("-- a\nset x=1;");
+    List<String> results = beeLineShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     @Test
-    public void testScriptStripFullLineCommentLastLine() {
-        beeLineShell.execute("set x=1;\n-- a");
-        List<String> results = beeLineShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testScriptStripFullLineCommentLastLine() {beeLineShell.execute("set x=1;\n-- a");
+    List<String> results = beeLineShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     @Test
-    public void testScriptStripFullLineComment() {
-        beeLineShell.execute("-- a");
-    }
+    void testScriptStripFullLineComment() {beeLineShell.execute("-- a");}
 
     @Test
-    public void testScriptStripFullLineCommentNested() {
-        beeLineShell.execute("set x=\n-- a\n1;");
-        List<String> results = beeLineShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testScriptStripFullLineCommentNested() {beeLineShell.execute("set x=\n-- a\n1;");
+    List<String> results = beeLineShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
 }

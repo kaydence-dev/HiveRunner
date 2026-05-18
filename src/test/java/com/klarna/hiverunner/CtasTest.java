@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,24 +35,18 @@ public class CtasTest {
     private HiveShell hiveShell;
 
     @Test
-    public void tablesShouldBeCreated() {
-        List<String> expected = Arrays.asList("foo", "foo_prim");
-        List<String> actual = hiveShell.executeQuery("show tables");
-        Assertions.assertEquals(expected, actual);
-    }
+    void tablesShouldBeCreated() {List<String> expected = Arrays.asList("foo", "foo_prim");
+    List<String> actual = hiveShell.executeQuery("show tables");
+    Assertions.assertEquals(expected, actual);}
 
     @Test
-    public void verifyThatDataIsAvailableInCtas() {
-        List<String> expected = Arrays.asList("A\tB", "C\tD", "E\tF");
-        List<String> actual = hiveShell.executeQuery("select * from foo_prim");
-        Assertions.assertEquals(expected, actual);
-    }
+    void verifyThatDataIsAvailableInCtas() {List<String> expected = Arrays.asList("A\tB", "C\tD", "E\tF");
+    List<String> actual = hiveShell.executeQuery("select * from foo_prim");
+    Assertions.assertEquals(expected, actual);}
 
     @Test
-    public void testCountCtas() {
-        List<String> expected = Arrays.asList("3");
-        List<String> actual = hiveShell.executeQuery("select count(*) from foo_prim");
-        Assertions.assertEquals(expected, actual);
-    }
+    void testCountCtas() {List<String> expected = Arrays.asList("3");
+    List<String> actual = hiveShell.executeQuery("select count(*) from foo_prim");
+    Assertions.assertEquals(expected, actual);}
 
 }

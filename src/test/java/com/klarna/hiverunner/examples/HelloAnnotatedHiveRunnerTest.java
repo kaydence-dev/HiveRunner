@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -105,36 +105,27 @@ public class HelloAnnotatedHiveRunnerTest {
     private HiveShell hiveShell;
 
     @Test
-    public void testTablesCreated() {
-        HashSet<String> expected = Sets.newHashSet("foo", "foo_prim");
-        HashSet<String> actual = Sets.newHashSet(hiveShell.executeQuery("show tables"));
-
-        Assertions.assertEquals(expected, actual);
-    }
+    void testTablesCreated() {HashSet<String> expected = Sets.newHashSet("foo", "foo_prim");
+    HashSet<String> actual = Sets.newHashSet(hiveShell.executeQuery("show tables"));
+    
+    Assertions.assertEquals(expected, actual);}
 
     @Test
-    public void testSelectFromFooWithCustomDelimiter() {
-        HashSet<String> expected = Sets.newHashSet("3,!", "2,World", "1,Hello", "N/A,bar");
-        HashSet<String> actual = Sets.newHashSet(hiveShell.executeQuery("select * from foo", ",", "N/A"));
-        Assertions.assertEquals(expected, actual);
-    }
+    void testSelectFromFooWithCustomDelimiter() {HashSet<String> expected = Sets.newHashSet("3,!", "2,World", "1,Hello", "N/A,bar");
+    HashSet<String> actual = Sets.newHashSet(hiveShell.executeQuery("select * from foo", ",", "N/A"));
+    Assertions.assertEquals(expected, actual);}
 
     @Test
-    public void testSelectFromFooWithTypeCheck() {
-
-        List<Object[]> actual = hiveShell.executeStatement("select * from foo order by i");
-
-        Assertions.assertArrayEquals(new Object[]{null, "bar"}, actual.get(0));
-        Assertions.assertArrayEquals(new Object[]{1, "Hello"}, actual.get(1));
-        Assertions.assertArrayEquals(new Object[]{2, "World"}, actual.get(2));
-        Assertions.assertArrayEquals(new Object[]{3, "!"}, actual.get(3));
-    }
+    void testSelectFromFooWithTypeCheck() {List<Object[]> actual = hiveShell.executeStatement("select * from foo order by i");
+    
+    Assertions.assertArrayEquals(new Object[]{null, "bar"}, actual.get(0));
+    Assertions.assertArrayEquals(new Object[]{1, "Hello"}, actual.get(1));
+    Assertions.assertArrayEquals(new Object[]{2, "World"}, actual.get(2));
+    Assertions.assertArrayEquals(new Object[]{3, "!"}, actual.get(3));}
 
     @Test
-    public void testSelectFromCtas() {
-        HashSet<String> expected = Sets.newHashSet("Hello", "World", "!");
-        HashSet<String> actual = Sets.newHashSet(hiveShell
-                .executeQuery("select a.s from (select s, i from foo_prim order by i) a where a.i is not null"));
-        Assertions.assertEquals(expected, actual);
-    }
+    void testSelectFromCtas() {HashSet<String> expected = Sets.newHashSet("Hello", "World", "!");
+    HashSet<String> actual = Sets.newHashSet(hiveShell
+            .executeQuery("select a.s from (select s, i from foo_prim order by i) a where a.i is not null"));
+    Assertions.assertEquals(expected, actual);}
 }

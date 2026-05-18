@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,28 +39,22 @@ public class BaseContextTest {
     private BaseContext context = new BaseContext(new StringTokenizer(""));
 
     @Test
-    public void appendAndFlush() {
-        context.append("abc");
-        assertThat(context.getStatements(), is(Collections.<String>emptyList()));
-        context.append("def");
-        context.flush();
-        assertThat(context.getStatements(), is(singletonList("abcdef")));
-    }
+    void appendAndFlush() {context.append("abc");
+    assertThat(context.getStatements(), is(Collections.<String>emptyList()));
+    context.append("def");
+    context.flush();
+    assertThat(context.getStatements(), is(singletonList("abcdef")));}
 
     @Test
-    public void statementAndFlush() {
-        context.append("abc");
-        assertThat(context.statement(), is("abc"));
-        context.flush();
-        assertThat(context.statement(), is(""));
-    }
+    void statementAndFlush() {context.append("abc");
+    assertThat(context.statement(), is("abc"));
+    context.flush();
+    assertThat(context.statement(), is(""));}
 
     @Test
-    public void appendWith() {
-        when(consumer.consume(context)).thenReturn("statement");
-        context.appendWith(consumer);
-        assertThat(context.statement(), is("statement"));
-        context.flush();
-        assertThat(context.getStatements(), is(singletonList("statement")));
-    }
+    void appendWith() {when(consumer.consume(context)).thenReturn("statement");
+    context.appendWith(consumer);
+    assertThat(context.statement(), is("statement"));
+    context.flush();
+    assertThat(context.getStatements(), is(singletonList("statement")));}
 }

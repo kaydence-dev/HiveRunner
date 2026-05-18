@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,10 +44,8 @@ public class ParquetInsertionTest {
     private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE " + TABLE_NAME + " (col1 string) STORED AS PARQUET;";
 
     @Test
-    public void testCanInsertToParquetTable() {
-        String textValue = "Some text value";
-        hiveShell.insertInto("default", TABLE_NAME).addRow(textValue).commit();
-        Assertions.assertEquals(hiveShell.executeQuery("SELECT col1 FROM " + TABLE_NAME), Arrays.asList(textValue));
-    }
+    void testCanInsertToParquetTable() {String textValue = "Some text value";
+    hiveShell.insertInto("default", TABLE_NAME).addRow(textValue).commit();
+    Assertions.assertEquals(hiveShell.executeQuery("SELECT col1 FROM " + TABLE_NAME), Arrays.asList(textValue));}
 
 }

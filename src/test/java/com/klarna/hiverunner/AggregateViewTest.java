@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,12 +39,10 @@ public class AggregateViewTest {
      * This bug is solved when upgrading HiveRunner to version 4.0.0 or above (most likely due to move from Hive 1.x to 2.x).
      */
     @Test
-    public void aggregateView() {
-        this.shell.execute(Paths.get("src/test/resources/AggregateViewTest/create_table.sql"));
-        shell.insertInto("db", "mvtdescriptionchangeinfo").addRow("123", "testname", "REMOVED", "contents of test...", "hostname", "6/21/17", "20").commit();
-        List<String> result = shell.executeQuery("SELECT * FROM db.latesttestchangepairs");
-        List<String> expected = Arrays.asList("testname\tREMOVED");
-        assertThat(result, is(expected));
-    }
+    void aggregateView() {this.shell.execute(Paths.get("src/test/resources/AggregateViewTest/create_table.sql"));
+    shell.insertInto("db", "mvtdescriptionchangeinfo").addRow("123", "testname", "REMOVED", "contents of test...", "hostname", "6/21/17", "20").commit();
+    List<String> result = shell.executeQuery("SELECT * FROM db.latesttestchangepairs");
+    List<String> expected = Arrays.asList("testname\tREMOVED");
+    assertThat(result, is(expected));}
 
 }

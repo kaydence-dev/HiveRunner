@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,31 +23,23 @@ import java.util.StringTokenizer;
 
 import org.junit.jupiter.api.Test;
 
-public class PreserveCommentsRuleTest {
+class PreserveCommentsRuleTest { private static TokenRule rule = PreserveCommentsRule.INSTANCE;
 
-    private static TokenRule rule = PreserveCommentsRule.INSTANCE;
+@Test
+void withInlineComment() {StringTokenizer tokenizer = new StringTokenizer("x -- a b\n", " ", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context); // "x"
+rule.handle(tokenizer.nextToken(), context); // " "
+rule.handle(tokenizer.nextToken(), context); // "--"
+// Should find comment and read until EOL
+assertThat(context.statement(), is("x -- a b\n"));}
 
-    @Test
-    public void withInlineComment() {
-        StringTokenizer tokenizer = new StringTokenizer("x -- a b\n", " ", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context); // "x"
-        rule.handle(tokenizer.nextToken(), context); // " "
-        rule.handle(tokenizer.nextToken(), context); // "--"
-        // Should find comment and read until EOL
-        assertThat(context.statement(), is("x -- a b\n"));
-    }
-
-    @Test
-    public void noComment() {
-        StringTokenizer tokenizer = new StringTokenizer("x a b\n", " ", true);
-        Context context = new BaseContext(tokenizer);
-        rule.handle(tokenizer.nextToken(), context); // "x"
-        rule.handle(tokenizer.nextToken(), context); // " "
-        rule.handle(tokenizer.nextToken(), context); // "a"
-        rule.handle(tokenizer.nextToken(), context); // " "
-        rule.handle(tokenizer.nextToken(), context); // "b\n"
-        assertThat(context.statement(), is("x a b\n"));
-    }
-
-}
+@Test
+void noComment() {StringTokenizer tokenizer = new StringTokenizer("x a b\n", " ", true);
+Context context = new BaseContext(tokenizer);
+rule.handle(tokenizer.nextToken(), context); // "x"
+rule.handle(tokenizer.nextToken(), context); // " "
+rule.handle(tokenizer.nextToken(), context); // "a"
+rule.handle(tokenizer.nextToken(), context); // " "
+rule.handle(tokenizer.nextToken(), context); // "b\n"
+assertThat(context.statement(), is("x a b\n"));} }

@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,78 +53,66 @@ public class InsertTestDataTest {
     }
 
     @Test
-    public void insertRowsFromCode() {
-        shell.insertInto("source_db", "test_table")
-                .withAllColumns()
-                .addRow("Value1", 1, true)
-                .addRow("Value2", 99, false)
-                .commit();
-
-        printResult(shell.executeStatement("select * from source_db.test_table"), "from code");
-    }
+    void insertRowsFromCode() {shell.insertInto("source_db", "test_table")
+            .withAllColumns()
+            .addRow("Value1", 1, true)
+            .addRow("Value2", 99, false)
+            .commit();
+    
+    printResult(shell.executeStatement("select * from source_db.test_table"), "from code");}
 
     @Test
-    public void insertRowsFromCodeWithSelectedColumns() {
-        shell.insertInto("source_db", "test_table")
-                .withColumns("col_a", "col_c")
-                .addRow("Value1", true)
-                .addRow("Value2", false)
-                .commit();
-
-        printResult(shell.executeStatement("select * from source_db.test_table"), "from code selected columns");
-    }
+    void insertRowsFromCodeWithSelectedColumns() {shell.insertInto("source_db", "test_table")
+            .withColumns("col_a", "col_c")
+            .addRow("Value1", true)
+            .addRow("Value2", false)
+            .commit();
+    
+    printResult(shell.executeStatement("select * from source_db.test_table"), "from code selected columns");}
 
     @Test
-    public void insertRowsFromTsvFile() {
-        File dataFile = new File("src/test/resources/InsertTestDataTest/data1.tsv");
-        shell.insertInto("source_db", "test_table")
-                .withAllColumns()
-                .addRowsFromTsv(dataFile)
-                .commit();
-
-        printResult(shell.executeStatement("select * from source_db.test_table"), "TSV file");
-    }
+    void insertRowsFromTsvFile() {File dataFile = new File("src/test/resources/InsertTestDataTest/data1.tsv");
+    shell.insertInto("source_db", "test_table")
+            .withAllColumns()
+            .addRowsFromTsv(dataFile)
+            .commit();
+    
+    printResult(shell.executeStatement("select * from source_db.test_table"), "TSV file");}
 
     @Test
-    public void insertRowsFromTsvFileWithHeader() {
-        File dataFile = new File("src/test/resources/InsertTestDataTest/dataWithHeader1.tsv");
-        TsvFileParser parser = new TsvFileParser().withHeader();
-        shell.insertInto("source_db", "test_table")
-                .addRowsFrom(dataFile, parser)
-                .commit();
-
-        printResult(shell.executeStatement("select * from source_db.test_table"), "TSV file header");
-    }
+    void insertRowsFromTsvFileWithHeader() {File dataFile = new File("src/test/resources/InsertTestDataTest/dataWithHeader1.tsv");
+    TsvFileParser parser = new TsvFileParser().withHeader();
+    shell.insertInto("source_db", "test_table")
+            .addRowsFrom(dataFile, parser)
+            .commit();
+    
+    printResult(shell.executeStatement("select * from source_db.test_table"), "TSV file header");}
 
     @Test
-    public void insertRowsFromTsvFileWithSubsetHeader() {
-        File dataFile = new File("src/test/resources/InsertTestDataTest/dataWithHeader2.tsv");
-        TsvFileParser parser = new TsvFileParser().withHeader();
-        shell.insertInto("source_db", "test_table")
-                .addRowsFrom(dataFile, parser)
-                .commit();
-
-        printResult(shell.executeStatement("select * from source_db.test_table"), "TSV file subset header");
-    }
+    void insertRowsFromTsvFileWithSubsetHeader() {File dataFile = new File("src/test/resources/InsertTestDataTest/dataWithHeader2.tsv");
+    TsvFileParser parser = new TsvFileParser().withHeader();
+    shell.insertInto("source_db", "test_table")
+            .addRowsFrom(dataFile, parser)
+            .commit();
+    
+    printResult(shell.executeStatement("select * from source_db.test_table"), "TSV file subset header");}
 
     @Test
-    public void insertRowsIntoPartitionedTableStoredAsSequencefileWithCustomDelimiterAndNullValue() {
-        File dataFile = new File("src/test/resources/InsertTestDataTest/data2.tsv");
-        shell.execute(new StringBuilder()
-                .append("CREATE TABLE source_db.test_table2 (")
-                .append("col_a STRING, col_b INT")
-                .append(")")
-                .append("partitioned by (col_c string)")
-                .append("stored as SEQUENCEFILE")
-                .toString());
-
-        shell.insertInto("source_db", "test_table2")
-                .withAllColumns()
-                .addRowsFrom(dataFile, new TsvFileParser().withDelimiter(":").withNullValue("__NULL__"))
-                .commit();
-
-        printResult(shell.executeStatement("select * from source_db.test_table2"), "long method name");
-    }
+    void insertRowsIntoPartitionedTableStoredAsSequencefileWithCustomDelimiterAndNullValue() {File dataFile = new File("src/test/resources/InsertTestDataTest/data2.tsv");
+    shell.execute(new StringBuilder()
+            .append("CREATE TABLE source_db.test_table2 (")
+            .append("col_a STRING, col_b INT")
+            .append(")")
+            .append("partitioned by (col_c string)")
+            .append("stored as SEQUENCEFILE")
+            .toString());
+    
+    shell.insertInto("source_db", "test_table2")
+            .withAllColumns()
+            .addRowsFrom(dataFile, new TsvFileParser().withDelimiter(":").withNullValue("__NULL__"))
+            .commit();
+    
+    printResult(shell.executeStatement("select * from source_db.test_table2"), "long method name");}
 
     private void printResult(List<Object[]> result, String methodName) {
         System.out.println(String.format("Result from %s:", methodName));

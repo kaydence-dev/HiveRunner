@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,10 +19,11 @@ package com.klarna.hiverunner;
 import com.klarna.hiverunner.annotations.HiveRunnerSetup;
 import com.klarna.hiverunner.annotations.HiveSQL;
 import com.klarna.hiverunner.config.HiveRunnerConfig;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Test cases for verifying the Timeout functionality of HiveRunner.
@@ -31,7 +32,7 @@ import org.junit.runner.RunWith;
  * Timeout by setting the 'TimeoutAndRetryTest.timeout.seconds' property in pom.xml or by passing it via command line
  * like -DTimeoutAndRetryTest.timeout.seconds=60
  */
-@RunWith(StandaloneHiveRunner.class)
+@ExtendWith(HiveRunnerExtension.class)
 public class TimeoutAndRetryTest {
 
     @HiveRunnerSetup
@@ -51,7 +52,7 @@ public class TimeoutAndRetryTest {
     @HiveSQL(files = {})
     private HiveShell hiveShell;
 
-    @Before
+    @BeforeEach
     public void prepare() {
         String disableTimeout = System.getProperty("disableTimeout");
         if (disableTimeout != null && Boolean.parseBoolean(disableTimeout)) {
@@ -75,81 +76,81 @@ public class TimeoutAndRetryTest {
      * This test should fail after a number of retries. It's not possible to expect the TimeoutException thrown by
      * the ThrowOnTimeout statement so this test is ignored.
      */
-    @Ignore
+    @Disabled
     @Test
     public void neverEnd() {
         hiveShell.executeQuery("select nonstop(bar) from foo");
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void expectTest() {
-        throw new IllegalArgumentException("This should be expected");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            throw new IllegalArgumentException("This should be expected");
+        });
     }
 
-    @Test(expected = TimeoutException.class)
+    @Test
     public void expectTimoutTest() {
-        throw new TimeoutException("This should be expected");
+        Assertions.assertThrows(TimeoutException.class, () -> {
+            throw new TimeoutException("This should be expected");
+        });
     }
 
     private static int throwOnSecondRunTimouts = 0;
 
-    @Test(expected = ArrayIndexOutOfBoundsException.class)
+    @Test
     public void throwOnSecondRun() {
-        if (throwOnSecondRunTimouts == 0) {
-            throwOnSecondRunTimouts++;
-            try {
-                hiveShell.executeQuery("select nonstop(bar) from foo");
-            } catch (Throwable e) {
-                System.out.println("Ignoring exception: " + e.getMessage());
-                e.printStackTrace();
+        Assertions.assertThrows(ArrayIndexOutOfBoundsException.class, () -> {
+            if (throwOnSecondRunTimouts == 0) {
+                throwOnSecondRunTimouts++;
+                try {
+                    hiveShell.executeQuery("select nonstop(bar) from foo");
+                } catch (Throwable e) {
+                    System.out.println("Ignoring exception: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            } else {
+                System.out.println("SECOND RUN!!!!");
+                throw new ArrayIndexOutOfBoundsException();
             }
-        } else {
-
-            System.out.println("SECOND RUN!!!!");
-
-            throw new ArrayIndexOutOfBoundsException();
-        }
-
+        });
     }
 
 
     private static int throwOnSecondRunTimouts2 = 0;
 
-    @Test(expected = TimeoutException.class)
+    @Test
     public void throwOnSecondRun2() {
-        if (throwOnSecondRunTimouts2 == 0) {
-            throwOnSecondRunTimouts2++;
-            try {
-                hiveShell.executeQuery("select nonstop(bar) from foo");
-            } catch (Throwable e) {
-                System.out.println("Ignoring exception: " + e.getMessage());
-                e.printStackTrace();
+        Assertions.assertThrows(TimeoutException.class, () -> {
+            if (throwOnSecondRunTimouts2 == 0) {
+                throwOnSecondRunTimouts2++;
+                try {
+                    hiveShell.executeQuery("select nonstop(bar) from foo");
+                } catch (Throwable e) {
+                    System.out.println("Ignoring exception: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            } else {
+                System.out.println("SECOND RUN!!!!");
+                throw new TimeoutException();
             }
-        } else {
-
-            System.out.println("SECOND RUN!!!!");
-
-            throw new TimeoutException();
-        }
-
+        });
     }
 
     private static int endOnSecondRunTimeouts = 0;
 
     @Test
-    public void endOnSecondRun() {
-        if (endOnSecondRunTimeouts == 0) {
-            endOnSecondRunTimeouts++;
-            try {
-                hiveShell.executeQuery("select nonstop(bar) from foo");
-            } catch (Throwable e) {
-                System.out.println("Ignoring exception: " + e.getMessage());
-                e.printStackTrace();
-            }
-        } else {
-            System.out.println("SECOND RUN!!!!");
+    void endOnSecondRun() {if (endOnSecondRunTimeouts == 0) {
+        endOnSecondRunTimeouts++;
+        try {
+            hiveShell.executeQuery("select nonstop(bar) from foo");
+        } catch (Throwable e) {
+            System.out.println("Ignoring exception: " + e.getMessage());
+            e.printStackTrace();
         }
-    }
+    } else {
+        System.out.println("SECOND RUN!!!!");
+    }}
 
 
 }

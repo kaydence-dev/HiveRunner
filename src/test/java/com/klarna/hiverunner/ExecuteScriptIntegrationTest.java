@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,40 +24,38 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.List;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.Test;
+
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.klarna.hiverunner.annotations.HiveSQL;
 
-@RunWith(StandaloneHiveRunner.class)
+@ExtendWith(HiveRunnerExtension.class)
 public class ExecuteScriptIntegrationTest {
 
-    @Rule
-    public TemporaryFolder temp = new TemporaryFolder();
+    @TempDir
+    File tempDir;
 
     @HiveSQL(files = {})
     private HiveShell hiveShell;
 
     @Test
-    public void testInsertRowWithExecuteScript() throws IOException {
-        File file = new File(temp.getRoot(), "insert_data.hql");
-
-        try (PrintStream out = new PrintStream(file)) {
-            out.println("create database test_db;");
-            out.println("create table test_db.test_table (");
-            out.println("  c0 string");
-            out.println(")");
-            out.println("stored as orc;");
-            out.println("insert into table test_db.test_table values ('v1');");
-        }
-
-        hiveShell.execute(file);
-
-        List<String> result = hiveShell.executeQuery("select c0 from test_db.test_table");
-
-        assertThat(result.size(), is(1));
-        assertThat(result.get(0), is("v1"));
+    void testInsertRowWithExecuteScript() throws IOException { File file = new File(tempDir, "insert_data.hql");
+    
+    try (PrintStream out = new PrintStream(file)) {
+        out.println("create database test_db;");
+        out.println("create table test_db.test_table (");
+        out.println("  c0 string");
+        out.println(")");
+        out.println("stored as orc;");
+        out.println("insert into table test_db.test_table values ('v1');");
     }
+    
+    hiveShell.execute(file);
+    
+    List<String> result = hiveShell.executeQuery("select c0 from test_db.test_table");
+    
+    assertThat(result.size(), is(1));
+    assertThat(result.get(0), is("v1")); }
 }

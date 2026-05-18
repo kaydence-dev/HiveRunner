@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,24 +53,16 @@ public class IntegerPartitionFormatTest {
     }
 
     @Test
-    public void testInteger() {
-        Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 6"));
-    }
+    void testInteger() {Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 6"));}
 
     @Test
-    public void testPrefixedInteger() {
-        Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 06"));
-    }
+    void testPrefixedInteger() {Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 06"));}
 
 
     @Test
-    public void testPrefixedPartitionInteger() {
-        Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 6 and month = 07"));
-    }
+    void testPrefixedPartitionInteger() {Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 6 and month = 07"));}
 
 
     @Test
-    public void testNonPrefixedPartitionInteger() {
-        Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 6 and month = 7"));
-    }
+    void testNonPrefixedPartitionInteger() {Assertions.assertEquals(Arrays.asList("6\t7", "6\t7"), hiveShell.executeQuery("select * from foo where id = 6 and month = 7"));}
 }

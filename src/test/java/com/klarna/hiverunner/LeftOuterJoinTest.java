@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -56,21 +56,19 @@ public class LeftOuterJoinTest {
 
 
     @Test
-    public void leftOuterJoin() {
-        hiveShell.addResource(hdfsSourceFoo + "/data.csv",
-                "id1\tfoo_value1\nid3\tfoo_value3");
-        hiveShell.addResource(hdfsSourceBar + "/data.csv",
-                "id1\tbar_value1\n" +
-                        "id2\tbar_value2");
-        hiveShell.start();
-
-        String query = "SELECT foo.id, bar.value FROM foo left outer join bar on (foo.id = bar.id)";
-
-        List<String> expected = Arrays.asList("id1\tbar_value1", "id3\tNULL");
-        List<String> actual = hiveShell.executeQuery(query);
-
-        Assertions.assertEquals(expected, actual);
-    }
+    void leftOuterJoin() {hiveShell.addResource(hdfsSourceFoo + "/data.csv",
+            "id1\tfoo_value1\nid3\tfoo_value3");
+    hiveShell.addResource(hdfsSourceBar + "/data.csv",
+            "id1\tbar_value1\n" +
+                    "id2\tbar_value2");
+    hiveShell.start();
+    
+    String query = "SELECT foo.id, bar.value FROM foo left outer join bar on (foo.id = bar.id)";
+    
+    List<String> expected = Arrays.asList("id1\tbar_value1", "id3\tNULL");
+    List<String> actual = hiveShell.executeQuery(query);
+    
+    Assertions.assertEquals(expected, actual);}
 
 
 }

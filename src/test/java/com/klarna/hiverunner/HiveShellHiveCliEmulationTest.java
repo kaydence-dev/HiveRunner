@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,47 +44,33 @@ public class HiveShellHiveCliEmulationTest {
 
     /** Does not exhibit the behaviour described in HIVE-8396. */
     @Test
-    public void testQueryStripFullLineCommentFirstLine() {
-        hiveCliShell.executeQuery("-- a\nset x=1");
-    }
+    void testQueryStripFullLineCommentFirstLine() {hiveCliShell.executeQuery("-- a\nset x=1");}
 
     /** Does not exhibit the behaviour described in HIVE-8396. */
     @Test
-    public void testQueryStripFullLineCommentNested() {
-        hiveCliShell.executeQuery("set x=\n-- a\n1");
-        List<String> results = hiveCliShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testQueryStripFullLineCommentNested() {hiveCliShell.executeQuery("set x=\n-- a\n1");
+    List<String> results = hiveCliShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     @Test
-    public void testQueryStripFullLineComment() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> hiveCliShell.executeQuery("-- a"));
-    }
+    void testQueryStripFullLineComment() {Assertions.assertThrows(IllegalArgumentException.class, () -> hiveCliShell.executeQuery("-- a"));}
 
     @Test
-    public void testScriptStripFullLineCommentFirstLine() {
-        hiveCliShell.execute("-- a\nset x=1;");
-        List<String> results = hiveCliShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testScriptStripFullLineCommentFirstLine() {hiveCliShell.execute("-- a\nset x=1;");
+    List<String> results = hiveCliShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     @Test
-    public void testScriptStripFullLineCommentLastLine() {
-        hiveCliShell.execute("set x=1;\n-- a");
-        List<String> results = hiveCliShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testScriptStripFullLineCommentLastLine() {hiveCliShell.execute("set x=1;\n-- a");
+    List<String> results = hiveCliShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
     @Test
-    public void testScriptStripFullLineComment() {
-        hiveCliShell.execute("-- a");
-    }
+    void testScriptStripFullLineComment() {hiveCliShell.execute("-- a");}
 
     @Test
-    public void testScriptStripFullLineCommentNested() {
-        hiveCliShell.execute("set x=\n-- a\n1;");
-        List<String> results = hiveCliShell.executeQuery("set x");
-        assertThat(results, is(Arrays.asList("x=1")));
-    }
+    void testScriptStripFullLineCommentNested() {hiveCliShell.execute("set x=\n-- a\n1;");
+    List<String> results = hiveCliShell.executeQuery("set x");
+    assertThat(results, is(Arrays.asList("x=1")));}
 
 }

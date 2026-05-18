@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,29 +47,25 @@ public class SerdeTest {
     private HiveShell hiveShell;
 
     @Test
-    public void testWithProvidedRegexSerde() {
-        hiveShell.addResource(hdfsSource + "/data.csv", "123#FOO");
-        hiveShell.start();
-        Assertions.assertEquals(Arrays.asList("123\tFOO"), hiveShell.executeQuery("SELECT * FROM serde_test"));
-    }
+    void testWithProvidedRegexSerde() {hiveShell.addResource(hdfsSource + "/data.csv", "123#FOO");
+    hiveShell.start();
+    Assertions.assertEquals(Arrays.asList("123\tFOO"), hiveShell.executeQuery("SELECT * FROM serde_test"));}
 
     @Test
-    public void testWithCustomSerde() throws TException, IOException {
-        hiveShell.start();
-        List<String> actual = hiveShell.executeQuery(String.format("select * from customSerdeTable"));
-        List<String> expected = Arrays.asList(
-                "Q\tW\tE",
-                "R\tT\tY",
-                "U\tI\tO",
-                "A\tB\tC",
-                "F\tG\tH",
-                "T\tJ\tK");
-
-        Collections.sort(actual);
-        Collections.sort(expected);
-
-        Assertions.assertEquals(expected, actual);
-    }
+    void testWithCustomSerde() throws TException { hiveShell.start();
+    List<String> actual = hiveShell.executeQuery(String.format("select * from customSerdeTable"));
+    List<String> expected = Arrays.asList(
+            "Q\tW\tE",
+            "R\tT\tY",
+            "U\tI\tO",
+            "A\tB\tC",
+            "F\tG\tH",
+            "T\tJ\tK");
+    
+    Collections.sort(actual);
+    Collections.sort(expected);
+    
+    Assertions.assertEquals(expected, actual); }
 
 
 }

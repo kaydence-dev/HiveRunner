@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,147 +28,113 @@ import com.klarna.hiverunner.builder.Statement;
 import com.klarna.hiverunner.sql.HiveRunnerStatement;
 import com.klarna.hiverunner.sql.split.StatementSplitter;
 
-public class HiveCliStatementSplitterTest {
+class HiveCliStatementSplitterTest { private StatementSplitter splitter = new StatementSplitter(HiveCliEmulator.INSTANCE);
 
-    private StatementSplitter splitter = new StatementSplitter(HiveCliEmulator.INSTANCE);
-
-    private List<Statement> asStatementList(String... strings) {
-        List<Statement> statements = new ArrayList<>();
-        int index = 0;
-        for (String string : strings) {
-            statements.add(new HiveRunnerStatement(index++, string));
-        }
-        return statements;
+private List<Statement> asStatementList(String... strings) {
+    List<Statement> statements = new ArrayList<>();
+    int index = 0;
+    for (String string : strings) {
+        statements.add(new HiveRunnerStatement(index++, string));
     }
-
-    @Test
-    public void testSplitBasic() {
-        String str = "foo;bar;baz";
-        List<Statement> expected = asStatementList("foo", "bar", "baz");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testRemoveTrailingSemiColon() {
-        String str = ";foo;bar;baz;";
-        List<Statement> expected = asStatementList("foo", "bar", "baz");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testDiscardRedundantSemiColons() {
-        String str = "a;b;;;c";
-        List<Statement> expected = asStatementList("a", "b", "c");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testDiscardTrailingSpace() {
-        String str = "a;   b\t\n   ;  \n\tc   c;";
-        List<Statement> expected = asStatementList("a", "   b\t", "\tc   c");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testDiscardEmptyStatements() {
-        String str = "a;b;     \t\n   ;c;";
-        List<Statement> expected = asStatementList("a", "b", "c");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testCommentPreserved() {
-        String str = "foo -- bar";
-        List<Statement> expected = asStatementList("foo -- bar");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testCommentWithSingleQuote() {
-        String str = "foo -- b'ar";
-        List<Statement> expected = asStatementList("foo -- b'ar");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testCommentWithDoubleQuote() {
-        String str = "foo -- b\"ar";
-        List<Statement> expected = asStatementList("foo -- b\"ar");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testCommentWithSemiColon() {
-        String str = "foo -- b;ar";
-        List<Statement> expected = asStatementList("foo -- b;ar");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testMultilineStatementWithComment() {
-        String str = "foo -- b;ar\nbaz";
-        List<Statement> expected = asStatementList("foo -- b;ar\nbaz");
-        assertEquals(expected, splitter.split(str));
-    }
-
-    @Test
-    public void testRealLifeExample() {
-        String firstStatement = "CREATE TABLE serde_test (\n" + "  key STRING,\n" + "  value STRING\n" + ")\n"
-                + "ROW FORMAT SERDE 'org.apache.hadoop.hive.contrib.serde2.RegexSerDe'\n" + "WITH SERDEPROPERTIES  (\n"
-                + "\"input.regex\" = \"(.*);\"                                       \n" + ")\n"
-                + "STORED AS TEXTFILE\n" + "LOCATION '${hiveconf:hadoop.tmp.dir}/serde'";
-
-        String secondStatement = "select * from foobar";
-
-        assertEquals(asStatementList(firstStatement, secondStatement),
-                splitter.split(firstStatement + ";\n" + secondStatement + ";\n"));
-    }
-
-    @Test
-    public void realLifeWithComments() {
-        String firstStatement = "CREATE TABLE ${hiveconf:TARGET_SCHEMA_NAME}.pacc_pstatus (\n"
-                + "  cid\tstring, -- The cid of the transaction the balance change is connected to\n"
-                + "  create_date string , -- the date of the pstatus change\n"
-                + "  old_pstatus string, -- The pstatus before the change\n"
-                + "  new_pstatus string, -- The pstatus after the change\n"
-                + "  manual boolean -- true of the pstatus change is manual, currently false for all changes "
-                + "since we can't know about manual pstatus changes\n"
-                + "  -- PRIMARY KEY() -- there no natural primary key for this table, should we add one, e.g. "
-                + "rowno?\n" + "  )";
-
-        assertEquals(asStatementList(firstStatement), splitter.split(firstStatement + ";\n"));
-    }
-
-    @Test
-    public void testPreserveQuoted() {
-        String[] source = new String[]{"\"foo\"", "'bar'", "\"\''\"", "'\"\\\"'", "';'", "\";\""};
-        List<Statement> expected = asStatementList(source);
-        String input = Joiner.on(";").join(source);
-        assertEquals(expected, splitter.split(input));
-    }
-
-    @Test
-    public void hiveCliSourceCommandsAreSupported() {
-        String statementA = "source script.sql";
-        String statementB = "select * from table where foo != bar";
-        String statementC = "source another_script.sql";
-
-        List<Statement> expected = asStatementList(statementA, statementB, "   " + statementC);
-        String expression = statementA + ";\n" + statementB + ";   " + statementC;
-
-        assertEquals(expected, splitter.split(expression));
-    }
-
-    @Test
-    public void testReadQuoted() {
-        String firstQuote = "\"foo;\\; b  a r\\\"\"";
-        String secondQuote = "'foo;\\; \\'b  a r\\\"'";
-        String expectedTail = "'\'\"foxlov  e \"";
-
-        String expression = firstQuote + secondQuote + expectedTail;
-
-        assertEquals(asStatementList("\"foo;\\; b  a r\\\"\"'foo;\\; \\'b  a r\\\"'''\"foxlov  e \""),
-                splitter.split(expression));
-    }
-
+    return statements;
 }
+
+@Test
+void testSplitBasic() {String str = "foo;bar;baz";
+List<Statement> expected = asStatementList("foo", "bar", "baz");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testRemoveTrailingSemiColon() {String str = ";foo;bar;baz;";
+List<Statement> expected = asStatementList("foo", "bar", "baz");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testDiscardRedundantSemiColons() {String str = "a;b;;;c";
+List<Statement> expected = asStatementList("a", "b", "c");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testDiscardTrailingSpace() {String str = "a;   b\t\n   ;  \n\tc   c;";
+List<Statement> expected = asStatementList("a", "   b\t", "\tc   c");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testDiscardEmptyStatements() {String str = "a;b;     \t\n   ;c;";
+List<Statement> expected = asStatementList("a", "b", "c");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testCommentPreserved() {String str = "foo -- bar";
+List<Statement> expected = asStatementList("foo -- bar");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testCommentWithSingleQuote() {String str = "foo -- b'ar";
+List<Statement> expected = asStatementList("foo -- b'ar");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testCommentWithDoubleQuote() {String str = "foo -- b\"ar";
+List<Statement> expected = asStatementList("foo -- b\"ar");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testCommentWithSemiColon() {String str = "foo -- b;ar";
+List<Statement> expected = asStatementList("foo -- b;ar");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testMultilineStatementWithComment() {String str = "foo -- b;ar\nbaz";
+List<Statement> expected = asStatementList("foo -- b;ar\nbaz");
+assertEquals(expected, splitter.split(str));}
+
+@Test
+void testRealLifeExample() {String firstStatement = "CREATE TABLE serde_test (\n" + "  key STRING,\n" + "  value STRING\n" + ")\n"
+        + "ROW FORMAT SERDE 'org.apache.hadoop.hive.contrib.serde2.RegexSerDe'\n" + "WITH SERDEPROPERTIES  (\n"
+        + "\"input.regex\" = \"(.*);\"                                       \n" + ")\n"
+        + "STORED AS TEXTFILE\n" + "LOCATION '${hiveconf:hadoop.tmp.dir}/serde'";
+
+String secondStatement = "select * from foobar";
+
+assertEquals(asStatementList(firstStatement, secondStatement),
+        splitter.split(firstStatement + ";\n" + secondStatement + ";\n"));}
+
+@Test
+void realLifeWithComments() {String firstStatement = "CREATE TABLE ${hiveconf:TARGET_SCHEMA_NAME}.pacc_pstatus (\n"
+        + "  cid\tstring, -- The cid of the transaction the balance change is connected to\n"
+        + "  create_date string , -- the date of the pstatus change\n"
+        + "  old_pstatus string, -- The pstatus before the change\n"
+        + "  new_pstatus string, -- The pstatus after the change\n"
+        + "  manual boolean -- true of the pstatus change is manual, currently false for all changes "
+        + "since we can't know about manual pstatus changes\n"
+        + "  -- PRIMARY KEY() -- there no natural primary key for this table, should we add one, e.g. "
+        + "rowno?\n" + "  )";
+
+assertEquals(asStatementList(firstStatement), splitter.split(firstStatement + ";\n"));}
+
+@Test
+void testPreserveQuoted() {String[] source = new String[]{"\"foo\"", "'bar'", "\"\''\"", "'\"\\\"'", "';'", "\";\""};
+List<Statement> expected = asStatementList(source);
+String input = Joiner.on(";").join(source);
+assertEquals(expected, splitter.split(input));}
+
+@Test
+void hiveCliSourceCommandsAreSupported() {String statementA = "source script.sql";
+String statementB = "select * from table where foo != bar";
+String statementC = "source another_script.sql";
+
+List<Statement> expected = asStatementList(statementA, statementB, "   " + statementC);
+String expression = statementA + ";\n" + statementB + ";   " + statementC;
+
+assertEquals(expected, splitter.split(expression));}
+
+@Test
+void testReadQuoted() {String firstQuote = "\"foo;\\; b  a r\\\"\"";
+String secondQuote = "'foo;\\; \\'b  a r\\\"'";
+String expectedTail = "'\'\"foxlov  e \"";
+
+String expression = firstQuote + secondQuote + expectedTail;
+
+assertEquals(asStatementList("\"foo;\\; b  a r\\\"\"'foo;\\; \\'b  a r\\\"'''\"foxlov  e \""),
+        splitter.split(expression));} }

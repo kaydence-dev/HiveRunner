@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,43 +40,38 @@ public class SchemaResetBetweenTestMethodsTest {
     private HiveShell hiveShell;
 
     @Test
-    public void createDatabaseBar() {
-        // Create a table. It is assumed that the current database is 'default'
-        hiveShell.execute("create table baz (i int)");
-        // If the current database was not 'default', this row would throw an exception
-        hiveShell.execute("select * from default.baz");
-
-        // Create any database and set it to current so that the other
-        // test case may verify that it was indeed reset to 'default' at teardown.
-        hiveShell.execute("create database bar");
-        hiveShell.execute("USE bar");
-
-        List<String> expectedDatabases = Arrays.asList("bar", "default");
-        List<String> actualDatabases = hiveShell.executeQuery("show databases");
-
-        Collections.sort(expectedDatabases);
-        Collections.sort(actualDatabases);
-
-        Assertions.assertEquals(expectedDatabases, actualDatabases);
-
-    }
+    void createDatabaseBar() {// Create a table. It is assumed that the current database is 'default'
+    hiveShell.execute("create table baz (i int)");
+    // If the current database was not 'default', this row would throw an exception
+    hiveShell.execute("select * from default.baz");
+    
+    // Create any database and set it to current so that the other
+    // test case may verify that it was indeed reset to 'default' at teardown.
+    hiveShell.execute("create database bar");
+    hiveShell.execute("USE bar");
+    
+    List<String> expectedDatabases = Arrays.asList("bar", "default");
+    List<String> actualDatabases = hiveShell.executeQuery("show databases");
+    
+    Collections.sort(expectedDatabases);
+    Collections.sort(actualDatabases);
+    
+    Assertions.assertEquals(expectedDatabases, actualDatabases);}
 
     @Test
-    public void createDatabaseFoo() {
-        // See comments in test case above
-        hiveShell.execute("create table baz (i int)");
-        hiveShell.execute("select * from default.baz");
-        hiveShell.execute("create database foo");
-        hiveShell.execute("USE foo");
-
-        List<String> expectedDatabases = Arrays.asList("foo", "default");
-        List<String> actualDatabases = hiveShell.executeQuery("show databases");
-
-        Collections.sort(expectedDatabases);
-        Collections.sort(actualDatabases);
-
-        Assertions.assertEquals(expectedDatabases, actualDatabases);
-    }
+    void createDatabaseFoo() {// See comments in test case above
+    hiveShell.execute("create table baz (i int)");
+    hiveShell.execute("select * from default.baz");
+    hiveShell.execute("create database foo");
+    hiveShell.execute("USE foo");
+    
+    List<String> expectedDatabases = Arrays.asList("foo", "default");
+    List<String> actualDatabases = hiveShell.executeQuery("show databases");
+    
+    Collections.sort(expectedDatabases);
+    Collections.sort(actualDatabases);
+    
+    Assertions.assertEquals(expectedDatabases, actualDatabases);}
 
 
 }
