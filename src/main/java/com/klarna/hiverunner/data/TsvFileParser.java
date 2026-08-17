@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2013-2021 Klarna AB
- * Copyright (C) 2021 The HiveRunner Contributors
+ * Copyright (C) 2021-2026 The HiveRunner Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.lang3.ObjectUtils;
+import java.util.Objects;
 import org.apache.hive.hcatalog.data.schema.HCatSchema;
 
 import com.google.common.base.Splitter;
@@ -140,7 +140,7 @@ public class TsvFileParser implements FileParser {
         for (int i = 0; i < size; i++) {
             if (iterator.hasNext()) {
                 String column = iterator.next();
-                if (ObjectUtils.equals(nullValue, column)) {
+                if (Objects.equals(nullValue, column)) {
                     row.add(null);
                 } else {
                     row.add(column);
