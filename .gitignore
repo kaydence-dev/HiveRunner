@@ -82,3 +82,6 @@ Thumbs.db
 # Misc #
 ########
 /pubring.kbx
+
+# graphify knowledge graph (kaydence tooling)
+graphify-out/
